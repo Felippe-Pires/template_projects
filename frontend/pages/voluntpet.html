@@ -1,0 +1,349 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoluntPet | PetGestão</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animais.css">
+    <link rel="stylesheet" href="../assets/css/voluntpet.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i data-lucide="paw-print"></i></div>
+            <div>
+                <strong>PetGestão</strong>
+                <span>Gestão que transforma</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">MENU PRINCIPAL</span>
+
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+            </a>
+            <a href="animais.html" class="nav-link">
+                <i data-lucide="paw-print"></i><span>Animais</span>
+            </a>
+            <a href="petcare.html" class="nav-link">
+                <i data-lucide="heart-pulse"></i><span>PetCare</span>
+            </a>
+            <a href="ajudapet.html" class="nav-link">
+                <i data-lucide="hand-heart"></i><span>AjudaPet</span>
+            </a>
+            <a href="voluntpet.html" class="nav-link active">
+                <i data-lucide="users"></i><span>VoluntPet</span>
+            </a>
+            <a href="lar-temporario.html" class="nav-link">
+                <i data-lucide="house"></i><span>Lar Temporário</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="login.html" class="nav-link">
+                <i data-lucide="log-out"></i><span>Sair</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="search" id="globalSearch" placeholder="Pesquisar no sistema...">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+                <div class="profile-area">
+                    <div class="profile-avatar">I</div>
+                    <div class="profile-info">
+                        <strong>Isadora</strong>
+                        <span>Administradora</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="animals-container volunteer-container">
+
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">GESTÃO DE PESSOAS</span>
+                    <h1>VoluntPet</h1>
+                    <p>Organize os voluntários e acompanhe a disponibilidade de quem ajuda a ONG.</p>
+                </div>
+            </div>
+
+            <!-- INDICADORES -->
+            <section class="animal-stats volunteer-stats">
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-blue">
+                        <i data-lucide="users"></i>
+                    </div>
+                    <div>
+                        <span>Total de voluntários</span>
+                        <strong id="statVolunteers">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-green">
+                        <i data-lucide="user-check"></i>
+                    </div>
+                    <div>
+                        <span>Voluntários ativos</span>
+                        <strong id="statActive">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-orange">
+                        <i data-lucide="user-x"></i>
+                    </div>
+                    <div>
+                        <span>Voluntários inativos</span>
+                        <strong id="statInactive">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-purple">
+                        <i data-lucide="briefcase-business"></i>
+                    </div>
+                    <div>
+                        <span>Áreas de atuação</span>
+                        <strong id="statAreas">0</strong>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- LISTAGEM -->
+            <section class="volunteer-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Voluntários cadastrados</h2>
+                        <p>Consulte e gerencie as pessoas que colaboram com a organização.</p>
+                    </div>
+
+                    <button class="primary-button" id="openVolunteerModal" type="button">
+                        <i data-lucide="plus"></i>
+                        Cadastrar voluntário
+                    </button>
+                </div>
+
+                <div class="animal-filters volunteer-filters">
+
+                    <div class="filter-search">
+                        <i data-lucide="search"></i>
+                        <input type="search" id="volunteerSearch"
+                            placeholder="Buscar por nome ou e-mail...">
+                    </div>
+
+                    <select id="areaFilter" aria-label="Filtrar área de atuação">
+                        <option value="">Todas as áreas</option>
+                        <option value="Cuidados com animais">Cuidados com animais</option>
+                        <option value="Resgate">Resgate</option>
+                        <option value="Eventos">Eventos</option>
+                        <option value="Administrativo">Administrativo</option>
+                        <option value="Divulgação">Divulgação</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+
+                    <select id="statusFilter" aria-label="Filtrar situação">
+                        <option value="">Todas as situações</option>
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="animals-table volunteer-table">
+                        <thead>
+                            <tr>
+                                <th>Voluntário</th>
+                                <th>Contato</th>
+                                <th>Área de atuação</th>
+                                <th>Disponibilidade</th>
+                                <th>Cadastro</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="volunteersTableBody">
+                            <tr>
+                                <td colspan="7" class="loading-cell">Carregando voluntários...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="volunteersEmptyState" hidden>
+                    <i data-lucide="users"></i>
+                    <h3>Nenhum voluntário encontrado</h3>
+                    <p>Altere os filtros ou cadastre um novo voluntário.</p>
+                </div>
+
+            </section>
+
+            <p class="demo-notice" id="volunteerDataNotice">
+                <i data-lucide="info"></i>
+                Os dados exibidos são demonstrativos enquanto a integração com o backend não estiver disponível.
+            </p>
+
+        </section>
+    </main>
+</div>
+
+<!-- MODAL DE CADASTRO -->
+<div class="modal-overlay" id="volunteerModal" hidden>
+    <section class="animal-modal volunteer-modal" role="dialog"
+        aria-modal="true" aria-labelledby="volunteerModalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">VOLUNTPET</span>
+                <h2 id="volunteerModalTitle">Cadastrar voluntário</h2>
+                <p>Preencha os dados da pessoa voluntária.</p>
+            </div>
+
+            <button class="modal-close" id="closeVolunteerModal"
+                type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="volunteerForm">
+            <input type="hidden" id="volunteerId">
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="volunteerName">Nome completo *</label>
+                    <input type="text" id="volunteerName" required maxlength="120"
+                        placeholder="Nome do voluntário">
+                </div>
+
+                <div class="form-field">
+                    <label for="volunteerEmail">E-mail *</label>
+                    <input type="email" id="volunteerEmail" required maxlength="150"
+                        placeholder="exemplo@email.com">
+                </div>
+
+                <div class="form-field">
+                    <label for="volunteerPhone">Telefone *</label>
+                    <input type="tel" id="volunteerPhone" required maxlength="20"
+                        placeholder="(61) 99999-9999">
+                </div>
+
+                <div class="form-field">
+                    <label for="volunteerArea">Área de atuação *</label>
+                    <select id="volunteerArea" required>
+                        <option value="">Selecione</option>
+                        <option value="Cuidados com animais">Cuidados com animais</option>
+                        <option value="Resgate">Resgate</option>
+                        <option value="Eventos">Eventos</option>
+                        <option value="Administrativo">Administrativo</option>
+                        <option value="Divulgação">Divulgação</option>
+                        <option value="Transporte">Transporte</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="volunteerSkills">Habilidades e experiência</label>
+                    <textarea id="volunteerSkills" rows="3" maxlength="500"
+                        placeholder="Ex.: experiência com cães, fotografia, organização de eventos..."></textarea>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label>Disponibilidade *</label>
+                    <div class="availability-options">
+                        <label><input type="checkbox" name="availability" value="Segunda-feira"> Segunda</label>
+                        <label><input type="checkbox" name="availability" value="Terça-feira"> Terça</label>
+                        <label><input type="checkbox" name="availability" value="Quarta-feira"> Quarta</label>
+                        <label><input type="checkbox" name="availability" value="Quinta-feira"> Quinta</label>
+                        <label><input type="checkbox" name="availability" value="Sexta-feira"> Sexta</label>
+                        <label><input type="checkbox" name="availability" value="Sábado"> Sábado</label>
+                        <label><input type="checkbox" name="availability" value="Domingo"> Domingo</label>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="volunteerPeriod">Período disponível *</label>
+                    <select id="volunteerPeriod" required>
+                        <option value="">Selecione</option>
+                        <option value="Manhã">Manhã</option>
+                        <option value="Tarde">Tarde</option>
+                        <option value="Noite">Noite</option>
+                        <option value="Flexível">Flexível</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="volunteerStatus">Situação *</label>
+                    <select id="volunteerStatus" required>
+                        <option value="Ativo">Ativo</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="volunteerNotes">Observações</label>
+                    <textarea id="volunteerNotes" rows="2"
+                        placeholder="Informações adicionais..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelVolunteer" type="button">
+                    Cancelar
+                </button>
+
+                <button class="primary-button" id="saveVolunteer" type="submit">
+                    <i data-lucide="save"></i>
+                    Salvar voluntário
+                </button>
+            </div>
+
+            <p class="form-feedback" id="volunteerFeedback" role="alert"></p>
+        </form>
+    </section>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/voluntpet.js"></script>
+
+</body>
+</html>
