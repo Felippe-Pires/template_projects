@@ -768,32 +768,26 @@ document.addEventListener("DOMContentLoaded", () => {
          * Depois tenta buscar os dados reais da API.
          * A API deve retornar o contrato descrito abaixo.
          */
-
-        if (
-            typeof PetGestaoAPI !== "undefined" &&
-            typeof PetGestaoAPI.getDashboardResumo === "function"
-        ) {
-            try {
-                const apiData = await PetGestaoAPI.getDashboardResumo({
-                    period: periodFilter.value
-                });
-
+try {
+            const base = location.port === "8000" ? "/api" : "http://127.0.0.1:8000/api";
+            const token = sessionStorage.getItem("access_token");
+            const resposta = await fetch(base + "/dashboard/resumo/", {
+                headers: token ? { Authorization: "Bearer " + token } : {},
+                credentials: "include"
+            });
+            if (resposta.ok) {
+                const apiData = await resposta.json();
                 if (apiData && apiData.summary && apiData.charts) {
                     currentData = apiData;
                     renderDashboard(currentData, periodFilter.value);
                 }
-
-            } catch (error) {
-                console.warn(
-                    "Não foi possível carregar os dados da API. Exibindo dados demonstrativos.",
-                    error
-                );
-
-                currentData = demoData;
+            } else {
+                console.warn("Dashboard: API respondeu", resposta.status);
             }
+        } catch (error) {
+            console.warn("Não foi possível carregar os dados da API.", error);
+            currentData = demoData;
         }
-
-        // Ativa os ícones Lucide.
         if (window.lucide) {
             window.lucide.createIcons();
         }

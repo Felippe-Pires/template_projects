@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from . import auth_views, views, views_extra
+from . import auth_views, dashboard, views, views_extra
 
 router = DefaultRouter()
 router.register("animais", views.AnimalViewSet, basename="animal")
@@ -22,6 +22,6 @@ urlpatterns = [
     path("auth/login/", auth_views.login, name="api-login"),
     path("auth/logout/", auth_views.logout, name="api-logout"),
     path("auth/me/", auth_views.me, name="api-me"),
-    path("dashboard/resumo/", auth_views.resumo, name="api-dashboard"),
+    path("dashboard/resumo/", dashboard.resumo, name="api-dashboard"),
     path("", include(router.urls)),
 ]
