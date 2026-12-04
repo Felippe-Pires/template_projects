@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lar Temporário | PetGestão</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animais.css">
+    <link rel="stylesheet" href="../assets/css/lar-temporario.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+<div class="app-layout">
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon"><i data-lucide="paw-print"></i></div>
+            <div>
+                <strong>PetGestão</strong>
+                <span>Gestão que transforma</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">MENU PRINCIPAL</span>
+
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+            </a>
+            <a href="animais.html" class="nav-link">
+                <i data-lucide="paw-print"></i><span>Animais</span>
+            </a>
+            <a href="petcare.html" class="nav-link">
+                <i data-lucide="heart-pulse"></i><span>PetCare</span>
+            </a>
+            <a href="ajudapet.html" class="nav-link">
+                <i data-lucide="hand-heart"></i><span>AjudaPet</span>
+            </a>
+            <a href="voluntpet.html" class="nav-link">
+                <i data-lucide="users"></i><span>VoluntPet</span>
+            </a>
+            <a href="lar-temporario.html" class="nav-link active">
+                <i data-lucide="house"></i><span>Lar Temporário</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="login.html" class="nav-link">
+                <i data-lucide="log-out"></i><span>Sair</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="search" id="globalSearch"
+                    placeholder="Pesquisar no sistema...">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-area">
+                    <div class="profile-avatar">I</div>
+                    <div class="profile-info">
+                        <strong>Isadora</strong>
+                        <span>Administradora</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="animals-container foster-container">
+
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">ACOLHIMENTO E PROTEÇÃO</span>
+                    <h1>Lar Temporário</h1>
+                    <p>Gerencie os lares temporários e acompanhe os animais acolhidos.</p>
+                </div>
+            </div>
+
+            <!-- INDICADORES -->
+            <section class="animal-stats foster-stats">
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-blue">
+                        <i data-lucide="house"></i>
+                    </div>
+                    <div>
+                        <span>Total de lares</span>
+                        <strong id="statHomes">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-green">
+                        <i data-lucide="house-plus"></i>
+                    </div>
+                    <div>
+                        <span>Lares disponíveis</span>
+                        <strong id="statAvailable">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-orange">
+                        <i data-lucide="paw-print"></i>
+                    </div>
+                    <div>
+                        <span>Animais acolhidos</span>
+                        <strong id="statAnimals">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-purple">
+                        <i data-lucide="calendar-clock"></i>
+                    </div>
+                    <div>
+                        <span>Acolhimentos ativos</span>
+                        <strong id="statActiveStays">0</strong>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- ABAS -->
+            <section class="foster-panel">
+
+                <div class="foster-tabs" role="tablist" aria-label="Gerenciamento de lares">
+                    <button class="foster-tab active" id="homesTab"
+                        type="button" role="tab" aria-selected="true">
+                        <i data-lucide="house"></i>
+                        Lares cadastrados
+                    </button>
+
+                    <button class="foster-tab" id="staysTab"
+                        type="button" role="tab" aria-selected="false">
+                        <i data-lucide="paw-print"></i>
+                        Acolhimentos
+                    </button>
+                </div>
+
+                <!-- ABA LARES -->
+                <section class="foster-tab-content" id="homesSection">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Lares temporários cadastrados</h2>
+                            <p>Consulte e gerencie os responsáveis pelo acolhimento.</p>
+                        </div>
+
+                        <button class="primary-button" id="openHomeModal" type="button">
+                            <i data-lucide="plus"></i>
+                            Cadastrar lar
+                        </button>
+                    </div>
+
+                    <div class="animal-filters foster-filters">
+                        <div class="filter-search">
+                            <i data-lucide="search"></i>
+                            <input type="search" id="homeSearch"
+                                placeholder="Buscar por responsável ou endereço...">
+                        </div>
+
+                        <select id="homeStatusFilter" aria-label="Filtrar situação dos lares">
+                            <option value="">Todas as situações</option>
+                            <option value="Disponível">Disponível</option>
+                            <option value="Ocupado">Ocupado</option>
+                            <option value="Inativo">Inativo</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="animals-table foster-table">
+                            <thead>
+                                <tr>
+                                    <th>Responsável</th>
+                                    <th>Contato</th>
+                                    <th>Endereço</th>
+                                    <th>Capacidade</th>
+                                    <th>Vagas disponíveis</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="homesTableBody">
+                                <tr>
+                                    <td colspan="7" class="loading-cell">
+                                        Carregando lares...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="homesEmptyState" hidden>
+                        <i data-lucide="house"></i>
+                        <h3>Nenhum lar encontrado</h3>
+                        <p>Altere os filtros ou cadastre um novo lar temporário.</p>
+                    </div>
+
+                </section>
+
+                <!-- ABA ACOLHIMENTOS -->
+                <section class="foster-tab-content" id="staysSection" hidden>
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Animais em acolhimento</h2>
+                            <p>Acompanhe os períodos de permanência nos lares temporários.</p>
+                        </div>
+
+                        <button class="primary-button" id="openStayModal" type="button">
+                            <i data-lucide="plus"></i>
+                            Registrar acolhimento
+                        </button>
+                    </div>
+
+                    <div class="animal-filters foster-filters">
+                        <div class="filter-search">
+                            <i data-lucide="search"></i>
+                            <input type="search" id="staySearch"
+                                placeholder="Buscar por animal ou responsável...">
+                        </div>
+
+                        <select id="stayStatusFilter" aria-label="Filtrar situação do acolhimento">
+                            <option value="">Todas as situações</option>
+                            <option value="Ativo">Ativo</option>
+                            <option value="Finalizado">Finalizado</option>
+                            <option value="Cancelado">Cancelado</option>
+                        </select>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="animals-table foster-table">
+                            <thead>
+                                <tr>
+                                    <th>Animal</th>
+                                    <th>Responsável pelo lar</th>
+                                    <th>Data de entrada</th>
+                                    <th>Previsão de saída</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="staysTableBody">
+                                <tr>
+                                    <td colspan="6" class="loading-cell">
+                                        Carregando acolhimentos...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="staysEmptyState" hidden>
+                        <i data-lucide="paw-print"></i>
+                        <h3>Nenhum acolhimento encontrado</h3>
+                        <p>Altere os filtros ou registre um novo acolhimento.</p>
+                    </div>
+
+                </section>
+
+            </section>
+
+            <p class="demo-notice" id="fosterDataNotice">
+                <i data-lucide="info"></i>
+                Os dados exibidos são demonstrativos enquanto a integração com o backend não estiver disponível.
+            </p>
+
+        </section>
+    </main>
+</div>
+
+<!-- MODAL: CADASTRAR LAR -->
+<div class="modal-overlay" id="homeModal" hidden>
+    <section class="animal-modal foster-modal" role="dialog"
+        aria-modal="true" aria-labelledby="homeModalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">LAR TEMPORÁRIO</span>
+                <h2 id="homeModalTitle">Cadastrar lar temporário</h2>
+                <p>Informe os dados da pessoa responsável pelo acolhimento.</p>
+            </div>
+
+            <button class="modal-close" id="closeHomeModal"
+                type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="homeForm">
+            <input type="hidden" id="homeId">
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="homeResponsible">Nome do responsável *</label>
+                    <input type="text" id="homeResponsible" required maxlength="120"
+                        placeholder="Nome completo">
+                </div>
+
+                <div class="form-field">
+                    <label for="homePhone">Telefone *</label>
+                    <input type="tel" id="homePhone" required maxlength="20"
+                        placeholder="(61) 99999-9999">
+                </div>
+
+                <div class="form-field">
+                    <label for="homeEmail">E-mail</label>
+                    <input type="email" id="homeEmail" maxlength="150"
+                        placeholder="exemplo@email.com">
+                </div>
+
+                <div class="form-field">
+                    <label for="homeCapacity">Capacidade máxima de animais *</label>
+                    <input type="number" id="homeCapacity" min="1" max="100"
+                        required placeholder="Ex.: 3">
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="homeAddress">Endereço *</label>
+                    <input type="text" id="homeAddress" required maxlength="250"
+                        placeholder="Rua, número, bairro e cidade">
+                </div>
+
+                <div class="form-field">
+                    <label for="homeType">Tipo de animais aceitos *</label>
+                    <select id="homeType" required>
+                        <option value="">Selecione</option>
+                        <option value="Cães">Cães</option>
+                        <option value="Gatos">Gatos</option>
+                        <option value="Cães e gatos">Cães e gatos</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="homeStatus">Situação *</label>
+                    <select id="homeStatus" required>
+                        <option value="Disponível">Disponível</option>
+                        <option value="Inativo">Inativo</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="homeNotes">Observações</label>
+                    <textarea id="homeNotes" rows="3"
+                        placeholder="Informações sobre o espaço e condições de acolhimento..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelHome" type="button">
+                    Cancelar
+                </button>
+
+                <button class="primary-button" id="saveHome" type="submit">
+                    <i data-lucide="save"></i>
+                    Salvar lar
+                </button>
+            </div>
+
+            <p class="form-feedback" id="homeFeedback" role="alert"></p>
+        </form>
+    </section>
+</div>
+
+<!-- MODAL: REGISTRAR ACOLHIMENTO -->
+<div class="modal-overlay" id="stayModal" hidden>
+    <section class="animal-modal foster-modal" role="dialog"
+        aria-modal="true" aria-labelledby="stayModalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">ACOLHIMENTO</span>
+                <h2 id="stayModalTitle">Registrar acolhimento</h2>
+                <p>Associe um animal a um lar temporário.</p>
+            </div>
+
+            <button class="modal-close" id="closeStayModal"
+                type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="stayForm">
+            <input type="hidden" id="stayId">
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="stayAnimal">Animal *</label>
+                    <select id="stayAnimal" required>
+                        <option value="">Selecione o animal</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="stayHome">Lar temporário *</label>
+                    <select id="stayHome" required>
+                        <option value="">Selecione o lar</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="stayStartDate">Data de entrada *</label>
+                    <input type="date" id="stayStartDate" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="stayExpectedDate">Previsão de saída</label>
+                    <input type="date" id="stayExpectedDate">
+                </div>
+
+                <div class="form-field">
+                    <label for="stayStatus">Situação *</label>
+                    <select id="stayStatus" required>
+                        <option value="Ativo">Ativo</option>
+                        <option value="Finalizado">Finalizado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="stayNotes">Observações</label>
+                    <textarea id="stayNotes" rows="3"
+                        placeholder="Informações sobre o acolhimento..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelStay" type="button">
+                    Cancelar
+                </button>
+
+                <button class="primary-button" id="saveStay" type="submit">
+                    <i data-lucide="save"></i>
+                    Salvar acolhimento
+                </button>
+            </div>
+
+            <p class="form-feedback" id="stayFeedback" role="alert"></p>
+        </form>
+    </section>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/lar-temporario.js"></script>
+
+</body>
+</html>
