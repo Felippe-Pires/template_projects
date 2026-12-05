@@ -1,4 +1,3 @@
-
 /* ========================================
    PETGESTÃO - MÓDULO VOLUNTPET
 ======================================== */
@@ -112,16 +111,19 @@ document.addEventListener("DOMContentLoaded", () => {
     function normalizeVolunteer(item) {
         return {
             id: item.id,
-            name: item.name ?? item.nome ?? "",
+            name: item.nome ?? "",
             email: item.email ?? "",
-            phone: item.phone ?? item.telefone ?? "",
-            area: item.area ?? item.area_atuacao ?? "Outros",
-            skills: item.skills ?? item.habilidades ?? "",
-            availability: item.availability ?? item.disponibilidade ?? [],
-            period: item.period ?? item.periodo ?? "Flexível",
-            status: item.status ?? "Ativo",
-            date: item.date ?? item.data_cadastro ?? "",
-            notes: item.notes ?? item.observacoes ?? ""
+            phone: item.telefone ?? "",
+            area: item.area || "Outros",
+            skills: item.habilidades ?? "",
+            availability: (item.disponibilidade || "")
+                .split(",")
+                .map(dia => dia.trim())
+                .filter(Boolean),
+            period: item.periodo || "Flexível",
+            status: item.ativo === false ? "Inativo" : "Ativo",
+            date: (item.criado_em || "").slice(0, 10),
+            notes: item.observacoes ?? ""
         };
     }
 
@@ -332,15 +334,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getApiData(data) {
         return {
-            name: data.name,
+            nome: data.name,
             email: data.email,
-            phone: data.phone,
+            telefone: data.phone,
             area: data.area,
-            skills: data.skills,
-            availability: data.availability,
-            period: data.period,
-            status: data.status,
-            notes: data.notes
+            habilidades: data.skills,
+            disponibilidade: data.availability.join(", "),
+            periodo: data.period,
+            ativo: data.status !== "Inativo",
+            observacoes: data.notes
         };
     }
 
