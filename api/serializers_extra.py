@@ -87,8 +87,8 @@ class AcolhedorSerializer(serializers.ModelSerializer):
         model = Acolhedor
         fields = [
             "id", "organizacao", "nome", "telefone", "email", "cep", "rua",
-            "bairro", "cidade", "estado", "capacidade", "ativo",
-            "vagas_disponiveis", "criado_em",
+            "bairro", "cidade", "estado", "endereco", "tipo_animais", "observacoes",
+            "capacidade", "ativo", "vagas_disponiveis", "criado_em",
         ]
         read_only_fields = ["criado_em"]
         extra_kwargs = ORG_OPCIONAL
@@ -143,7 +143,7 @@ class AcolhimentoSerializer(serializers.ModelSerializer):
 class VoluntarioSerializer(serializers.ModelSerializer):
     class Meta:
         model = Voluntario
-        fields = ["id", "organizacao", "nome", "telefone", "email", "disponibilidade", "ativo", "criado_em"]
+        fields = ["id", "organizacao", "nome", "telefone", "email", "disponibilidade","area","habilidades","periodo","observacoes", "ativo", "criado_em"]
         read_only_fields = ["criado_em"]
         extra_kwargs = ORG_OPCIONAL
 

@@ -21,7 +21,7 @@ class AnimalSerializer(serializers.ModelSerializer):
         model = Animal
         fields = [
             "id", "organizacao", "nome", "especie", "raca",
-            "idade_meses", "situacao", "criado_em",
+            "idade_meses", "situacao", "criado_em","sexo", "porte", "observacoes",
         ]
         read_only_fields = ["criado_em"]
         extra_kwargs = {"organizacao": {"required": False}}

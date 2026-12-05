@@ -1,4 +1,3 @@
-
 /* ========================================
    PETGESTÃO - MÓDULO LAR TEMPORÁRIO
 ======================================== */
@@ -153,26 +152,26 @@ document.addEventListener("DOMContentLoaded", () => {
     function normalizeHome(item) {
         return {
             id: item.id,
-            responsible: item.responsible ?? item.responsavel ?? "",
-            phone: item.phone ?? item.telefone ?? "",
+            responsible: item.nome ?? "",
+            phone: item.telefone ?? "",
             email: item.email ?? "",
-            address: item.address ?? item.endereco ?? "",
-            capacity: Number(item.capacity ?? item.capacidade ?? 0),
-            animalType: item.animalType ?? item.tipo_animais ?? "Outros",
-            status: item.status ?? "Disponível",
-            notes: item.notes ?? item.observacoes ?? ""
+            address: item.endereco ?? "",
+            capacity: Number(item.capacidade ?? 0),
+            animalType: item.tipo_animais ?? "",
+            status: item.ativo === false ? "Inativo" : "Disponível",
+            notes: item.observacoes ?? ""
         };
     }
 
     function normalizeStay(item) {
         return {
             id: item.id,
-            animalId: item.animalId ?? item.animal_id ?? item.animal?.id,
-            homeId: item.homeId ?? item.lar_id ?? item.home?.id,
-            startDate: item.startDate ?? item.data_entrada ?? "",
-            expectedDate: item.expectedDate ?? item.previsao_saida ?? "",
-            status: item.status ?? "Ativo",
-            notes: item.notes ?? item.observacoes ?? ""
+            animalId: item.animal,
+            homeId: item.acolhedor,
+            startDate: item.data_inicio ?? "",
+            expectedDate: item.data_prevista_fim ?? "",
+            status: item.situacao === "encerrado" ? "Finalizado" : "Ativo",
+            notes: item.observacoes ?? ""
         };
     }
 
@@ -595,14 +594,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getHomeApiData(data) {
         return {
-            responsible: data.responsible,
-            phone: data.phone,
+            nome: data.responsible,
+            telefone: data.phone,
             email: data.email,
-            address: data.address,
-            capacity: data.capacity,
-            animalType: data.animalType,
-            status: data.status,
-            notes: data.notes
+            endereco: data.address,
+            capacidade: data.capacity,
+            tipo_animais: data.animalType,
+            ativo: data.status !== "Inativo",
+            observacoes: data.notes
         };
     }
 
@@ -772,11 +771,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getStayApiData(data) {
         return {
-            animal: data.animalId,
-            lar: data.homeId,
-            data_entrada: data.startDate,
-            previsao_saida: data.expectedDate || null,
-            status: data.status,
+            animal: Number(data.animalId),
+            acolhedor: Number(data.homeId),
+            data_inicio: data.startDate,
+            data_prevista_fim: data.expectedDate || null,
+            situacao: data.status === "Ativo" ? "ativo" : "encerrado",
             observacoes: data.notes
         };
     }

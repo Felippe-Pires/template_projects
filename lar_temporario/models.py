@@ -17,6 +17,9 @@ class Acolhedor(models.Model):
     estado = models.CharField(max_length=2, blank=True)
     capacidade = models.PositiveIntegerField(default=1)
     ativo = models.BooleanField(default=True)
+    endereco = models.CharField(max_length=200, blank=True)
+    tipo_animais = models.CharField(max_length=40, blank=True)
+    observacoes = models.TextField(blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

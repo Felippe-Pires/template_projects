@@ -10,6 +10,10 @@ class Voluntario(models.Model):
     email = models.EmailField(blank=True)
     disponibilidade = models.CharField(max_length=200, blank=True)
     ativo = models.BooleanField(default=True)
+    area = models.CharField(max_length=60, blank=True)
+    habilidades = models.TextField(blank=True)
+    periodo = models.CharField(max_length=20, blank=True)
+    observacoes = models.TextField(blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:

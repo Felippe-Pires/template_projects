@@ -91,21 +91,92 @@ document.addEventListener("DOMContentLoaded", () => {
             return entities[character];
         });
     }
+const SPECIES_API_TO_UI = { cao: "Cachorro", gato: "Gato", outro: "Outro" };
+    const SEX_API_TO_UI = { macho: "Macho", femea: "Fêmea" };
+    const SIZE_API_TO_UI = { pequeno: "Pequeno", medio: "Médio", grande: "Grande" };
+    const STATUS_API_TO_UI = {
+        abrigado: "Disponível",
+        lar_temporario: "Em lar temporário",
+        adotado: "Adotado"
+    };
+    const STATUS_UI_TO_API = {
+        "Disponível": "abrigado",
+        "Em tratamento": "abrigado",
+        "Em lar temporário": "lar_temporario",
+        "Adotado": "adotado"
+    };
 
-    // Converte os dados recebidos da API para o formato usado na tela.
+    function semAcento(texto) {
+        return String(texto ?? "")
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase()
+            .trim();
+    }
+
+    function ageToText(meses) {
+        if (meses === null || meses === undefined || meses === "") return "";
+        const total = Number(meses);
+        if (total < 12) return `${total} ${total === 1 ? "mês" : "meses"}`;
+        const anos = Math.floor(total / 12);
+        const resto = total % 12;
+        let texto = `${anos} ${anos === 1 ? "ano" : "anos"}`;
+        if (resto) texto += ` e ${resto} ${resto === 1 ? "mês" : "meses"}`;
+        return texto;
+    }
+
+    function ageToMonths(texto) {
+        const t = semAcento(texto);
+        if (!t) return null;
+        let total = 0;
+        let achou = false;
+        for (const parte of t.matchAll(/(\d+)\s*(ano|mes)/g)) {
+            total += Number(parte[1]) * (parte[2] === "ano" ? 12 : 1);
+            achou = true;
+        }
+        if (achou) return total;
+        const numero = parseInt(t, 10);
+        return Number.isNaN(numero) ? null : numero * 12;
+    }
+
+    function speciesToApi(valor) {
+        const s = semAcento(valor);
+        if (s === "cachorro" || s === "cao") return "cao";
+        if (s === "gato") return "gato";
+        return "outro";
+    }
+
+    // Converte os dados da API para o formato usado na tela.
     function normalizeAnimal(animal) {
         return {
             id: animal.id,
-            name: animal.name ?? animal.nome ?? "",
-            species: animal.species ?? animal.especie ?? "",
-            breed: animal.breed ?? animal.raca ?? "",
-            sex: animal.sex ?? animal.sexo ?? "",
-            age: animal.age ?? animal.idade ?? "",
-            size: animal.size ?? animal.porte ?? "",
-            status: animal.status ?? "Disponível",
-            description: animal.description ?? animal.observacoes ?? ""
+            name: animal.nome ?? "",
+            species: SPECIES_API_TO_UI[animal.especie] ?? "Outro",
+            breed: animal.raca ?? "",
+            sex: SEX_API_TO_UI[animal.sexo] ?? "",
+            age: ageToText(animal.idade_meses),
+            size: SIZE_API_TO_UI[animal.porte] ?? "",
+            status: STATUS_API_TO_UI[animal.situacao] ?? "Disponível",
+            description: animal.observacoes ?? ""
         };
     }
+
+    // Converte os dados da tela para o formato da API.
+    function toApiPayload(dados) {
+        const sexo = semAcento(dados.sex);
+        const porte = semAcento(dados.size);
+        return {
+            nome: dados.name,
+            especie: speciesToApi(dados.species),
+            raca: dados.breed,
+            sexo: sexo === "macho" || sexo === "femea" ? sexo : "",
+            porte: ["pequeno", "medio", "grande"].includes(porte) ? porte : "",
+            idade_meses: ageToMonths(dados.age),
+            situacao: STATUS_UI_TO_API[dados.status] ?? "abrigado",
+            observacoes: dados.description
+        };
+    }
+
 
     // Carrega os animais do backend.
     async function loadAnimals() {
@@ -323,9 +394,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             } else {
                 if (id) {
-                    await PetGestaoAPI.put(`/animais/${id}/`, animalData);
+                    await PetGestaoAPI.put(`/animais/${id}/`, toApiPayload(animalData));
                 } else {
-                    await PetGestaoAPI.post("/animais/", animalData);
+                    await PetGestaoAPI.post("/animais/", toApiPayload(animalData));
                 }
 
                 await loadAnimals();

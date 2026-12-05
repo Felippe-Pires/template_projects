@@ -14,8 +14,8 @@ router.register("ajudapet/movimentacoes", views_extra.MovimentacaoViewSet, basen
 router.register("ajudapet/doadores", views_extra.DoadorViewSet, basename="doador")
 router.register("voluntpet/tarefas", views_extra.TarefaViewSet, basename="tarefa")
 router.register("voluntpet", views_extra.VoluntarioViewSet, basename="voluntario")
-router.register("acolhedores", views_extra.AcolhedorViewSet, basename="acolhedor")
-router.register("lares-temporarios", views_extra.AcolhimentoViewSet, basename="lar-temporario")
+router.register("lares-temporarios", views_extra.AcolhedorViewSet, basename="lar-temporario")
+router.register("acolhimentos", views_extra.AcolhimentoViewSet, basename="acolhimento")
 
 urlpatterns = [
     path("cep/<str:cep>/", views.buscar_cep, name="cep"),
