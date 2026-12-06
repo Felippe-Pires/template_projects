@@ -1,4 +1,3 @@
-
 /* ========================================
    PETGESTÃO - MÓDULO PETCARE
 ======================================== */
@@ -129,22 +128,32 @@ document.addEventListener("DOMContentLoaded", () => {
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
+    // Conversão entre os valores do front e os da API.
+    const TYPE_API_TO_UI = {
+        vacina: "Vacina",
+        consulta: "Consulta",
+        medicamento: "Medicamento",
+        retorno: "Retorno"
+    };
+
+    function typeToApi(value) {
+        const text = String(value ?? "").trim().toLowerCase()
+            .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        return TYPE_API_TO_UI[text] ? text : "consulta";
+    }
+
     // Normaliza os dados vindos da API.
     function normalizeCare(record) {
-        const animal = record.animal;
-
         return {
             id: record.id,
-            animalId: typeof animal === "object" ? animal.id : (record.animal_id ?? animal),
-            animalName: typeof animal === "object"
-                ? (animal.name ?? animal.nome ?? "")
-                : (record.animal_name ?? ""),
-            type: record.type ?? record.tipo ?? "Consulta",
-            date: record.date ?? record.data ?? "",
-            nextDate: record.next_date ?? record.proxima_data ?? "",
-            professional: record.professional ?? record.responsavel ?? "",
-            status: record.status ?? "Pendente",
-            description: record.description ?? record.descricao ?? ""
+            animalId: record.animal,
+            animalName: record.animal_nome ?? "",
+            type: TYPE_API_TO_UI[record.tipo] ?? "Consulta",
+            date: record.data ?? "",
+            nextDate: record.data_retorno ?? "",
+            professional: record.responsavel ?? "",
+            status: record.status === "concluido" ? "Concluído" : "Pendente",
+            description: record.observacoes || record.descricao || ""
         };
     }
 
@@ -419,16 +428,20 @@ document.addEventListener("DOMContentLoaded", () => {
         };
     }
 
-    // Converte os nomes dos campos para o formato proposto para a API.
+    // Converte os nomes dos campos do front para os da API.
     function getApiData(data) {
+        const tipo = typeToApi(data.type);
+        const texto = data.description || "";
+
         return {
-            animal: data.animal,
-            type: data.type,
-            date: data.date,
-            next_date: data.nextDate || null,
-            professional: data.professional,
-            status: data.status,
-            description: data.description
+            animal: Number(data.animal),
+            tipo: tipo,
+            descricao: texto.slice(0, 150) || TYPE_API_TO_UI[tipo],
+            data: data.date,
+            data_retorno: data.nextDate || null,
+            responsavel: data.professional,
+            status: data.status === "Concluído" ? "concluido" : "pendente",
+            observacoes: texto
         };
     }
 

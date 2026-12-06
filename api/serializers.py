@@ -28,11 +28,13 @@ class AnimalSerializer(serializers.ModelSerializer):
 
 
 class RegistroSaudeSerializer(serializers.ModelSerializer):
+    animal_nome = serializers.CharField(source="animal.nome", read_only=True)
+
     class Meta:
         model = RegistroSaude
         fields = [
-            "id", "animal", "tipo", "descricao", "data",
-            "data_retorno", "observacoes", "criado_em",
+            "id", "animal", "animal_nome", "tipo", "descricao", "data",
+            "data_retorno", "responsavel", "status", "observacoes", "criado_em",
         ]
         read_only_fields = ["criado_em"]
 

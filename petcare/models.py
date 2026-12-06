@@ -6,7 +6,9 @@ class RegistroSaude(models.Model):
         ("vacina", "Vacina"),
         ("consulta", "Consulta"),
         ("medicamento", "Medicamento"),
+        ("retorno", "Retorno"),
     ]
+    STATUS = [("pendente", "Pendente"), ("concluido", "Concluído")]
 
     animal = models.ForeignKey(
         "animais.Animal",
@@ -17,11 +19,14 @@ class RegistroSaude(models.Model):
     descricao = models.CharField("Descrição", max_length=150)
     data = models.DateField()
     data_retorno = models.DateField("Data de retorno", null=True, blank=True)
+    responsavel = models.CharField("Responsável", max_length=100, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS, default="pendente")
     observacoes = models.TextField("Observações", blank=True)
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-data"]
 
-    def _str_(self):
+    def __str__(self):
         return f"{self.get_tipo_display()} - {self.animal.nome}"
+    
