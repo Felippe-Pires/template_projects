@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar | PetGestão</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/login.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body class="auth-page">
+
+    <main class="login-container">
+
+        <section class="login-brand">
+            <div class="brand-content">
+                <div class="brand-logo">
+                    <i data-lucide="paw-print"></i>
+                    <span>PetGestão</span>
+                </div>
+
+                <div class="brand-message">
+                    <span class="brand-tag">GESTÃO E CUIDADO</span>
+                    <h1>Cuidar também é organizar.</h1>
+                    <p>
+                        Uma gestão mais simples para quem dedica seu tempo
+                        a transformar a vida dos animais.
+                    </p>
+                </div>
+            </div>
+
+            <div class="brand-footer">
+                <span>PetGestão · Gestão que faz a diferença</span>
+            </div>
+        </section>
+
+        <section class="login-content">
+
+            <div class="login-card">
+
+                <header class="login-header">
+                    <span class="welcome-label">BEM-VINDO DE VOLTA</span>
+                    <h2>Acesse sua conta</h2>
+                    <p>Entre com seus dados para continuar.</p>
+                </header>
+
+                <form id="loginForm" class="login-form">
+
+                    <div class="form-group">
+                        <label for="email">E-mail</label>
+
+                        <div class="input-wrapper">
+                            <i data-lucide="mail"></i>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Digite seu e-mail"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="password-label">
+                            <label for="password">Senha</label>
+
+                            <a href="#" id="forgotPassword">
+                                Esqueceu a senha?
+                            </a>
+                        </div>
+
+                        <div class="input-wrapper">
+                            <i data-lucide="lock"></i>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Digite sua senha"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="toggle-password"
+                                id="togglePassword"
+                                aria-label="Mostrar senha"
+                            >
+                                <i data-lucide="eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="login-options">
+                        <label class="remember-option">
+                            <input type="checkbox" id="rememberMe">
+                            <span>Lembrar de mim</span>
+                        </label>
+                    </div>
+
+                    <div id="loginFeedback" class="login-feedback" role="status"></div>
+
+                    <button type="submit" class="login-button" id="loginButton">
+                        <span>Entrar na plataforma</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+
+                </form>
+
+                <div class="login-divider">
+                    <span>AINDA NÃO TEM UMA CONTA?</span>
+                </div>
+
+                <a href="cadastro.html" class="register-link">
+                    Criar minha conta
+                </a>
+
+                <footer class="login-footer">
+                    <span>© 2026 PetGestão. Todos os direitos reservados.</span>
+                </footer>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/login.js"></script>
+
+    <script>
+        lucide.createIcons();
+    </script>
+
+</body>
+</html>

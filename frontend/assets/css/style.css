@@ -1,0 +1,94 @@
+
+/* ========================================
+   PETGESTÃO - ESTILO GLOBAL
+======================================== */
+
+:root {
+    --navy: #172B4D;
+    --navy-light: #223D63;
+    --primary: #3978B8;
+    --primary-light: #EAF3FC;
+
+    --background: #F5F7FA;
+    --white: #FFFFFF;
+
+    --text: #27364B;
+    --text-secondary: #8290A3;
+
+    --border: #E8EDF3;
+
+    --success: #399B78;
+    --warning: #E8A34A;
+    --danger: #DC737D;
+
+    --radius: 14px;
+    --shadow: 0 3px 15px rgba(23, 43, 77, 0.05);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid rgba(57, 120, 184, 0.35);
+    outline-offset: 3px;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+.app-container {
+    min-height: 100vh;
+}
+
+.icon-button {
+    border: none;
+    background: transparent;
+    color: var(--text);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+

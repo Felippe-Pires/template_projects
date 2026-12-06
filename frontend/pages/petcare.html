@@ -1,0 +1,356 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>PetCare | PetGestão</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+
+    <!-- Reutiliza temporariamente o estilo do menu já corrigido em Animais -->
+    <link rel="stylesheet" href="../assets/css/animais.css">
+    <link rel="stylesheet" href="../assets/css/petcare.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i data-lucide="paw-print"></i>
+            </div>
+            <div>
+                <strong>PetGestão</strong>
+                <span>Gestão que transforma</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">MENU PRINCIPAL</span>
+
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="animais.html" class="nav-link">
+                <i data-lucide="paw-print"></i>
+                <span>Animais</span>
+            </a>
+
+            <a href="petcare.html" class="nav-link active">
+                <i data-lucide="heart-pulse"></i>
+                <span>PetCare</span>
+            </a>
+
+            <a href="ajudapet.html" class="nav-link">
+                <i data-lucide="hand-heart"></i>
+                <span>AjudaPet</span>
+            </a>
+
+            <a href="voluntpet.html" class="nav-link">
+                <i data-lucide="users"></i>
+                <span>VoluntPet</span>
+            </a>
+
+            <a href="lar-temporario.html" class="nav-link">
+                <i data-lucide="house"></i>
+                <span>Lar Temporário</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="login.html" class="nav-link">
+                <i data-lucide="log-out"></i>
+                <span>Sair</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="search" id="globalSearch" placeholder="Pesquisar no sistema...">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-area">
+                    <div class="profile-avatar">I</div>
+                    <div class="profile-info">
+                        <strong>Isadora</strong>
+                        <span>Administradora</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="animals-container petcare-container">
+
+            <!-- CABEÇALHO -->
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">SAÚDE E BEM-ESTAR</span>
+                    <h1>PetCare</h1>
+                    <p>Acompanhe consultas, vacinas, medicamentos e retornos dos animais.</p>
+                </div>
+
+                <button class="primary-button" id="openCareModal" type="button">
+                    <i data-lucide="plus"></i>
+                    Registrar cuidado
+                </button>
+            </div>
+
+            <!-- INDICADORES -->
+            <section class="animal-stats petcare-stats">
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-blue">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+                    <div>
+                        <span>Total de registros</span>
+                        <strong id="statTotal">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-orange">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <div>
+                        <span>Pendentes</span>
+                        <strong id="statPending">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-green">
+                        <i data-lucide="syringe"></i>
+                    </div>
+                    <div>
+                        <span>Vacinas registradas</span>
+                        <strong id="statVaccines">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-purple">
+                        <i data-lucide="calendar-clock"></i>
+                    </div>
+                    <div>
+                        <span>Próximos retornos</span>
+                        <strong id="statReturns">0</strong>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- PRÓXIMOS CUIDADOS -->
+            <section class="next-care-panel">
+                <div class="next-care-heading">
+                    <div class="next-care-icon">
+                        <i data-lucide="calendar-check"></i>
+                    </div>
+                    <div>
+                        <h2>Próximos cuidados</h2>
+                        <p>Registros pendentes que precisam de acompanhamento.</p>
+                    </div>
+                </div>
+
+                <div id="upcomingCareList" class="upcoming-care-list">
+                    <p class="care-empty-message">Carregando informações...</p>
+                </div>
+            </section>
+
+            <!-- LISTAGEM -->
+            <section class="animals-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Histórico de cuidados</h2>
+                        <p>Consulte e gerencie os registros de saúde dos animais.</p>
+                    </div>
+
+                    <span class="result-count" id="resultCount">0 registros</span>
+                </div>
+
+                <div class="animal-filters petcare-filters">
+
+                    <div class="filter-search">
+                        <i data-lucide="search"></i>
+                        <input type="search" id="careSearch" placeholder="Buscar por animal ou descrição...">
+                    </div>
+
+                    <select id="typeFilter" aria-label="Filtrar por tipo">
+                        <option value="">Todos os cuidados</option>
+                        <option value="Consulta">Consulta</option>
+                        <option value="Vacina">Vacina</option>
+                        <option value="Medicamento">Medicamento</option>
+                        <option value="Retorno">Retorno</option>
+                    </select>
+
+                    <select id="careStatusFilter" aria-label="Filtrar por situação">
+                        <option value="">Todas as situações</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Concluído">Concluído</option>
+                    </select>
+
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="animals-table petcare-table">
+                        <thead>
+                            <tr>
+                                <th>Animal</th>
+                                <th>Tipo de cuidado</th>
+                                <th>Data</th>
+                                <th>Próximo cuidado</th>
+                                <th>Responsável</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="careTableBody">
+                            <tr>
+                                <td colspan="7" class="loading-cell">Carregando registros...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="careEmptyState" hidden>
+                    <i data-lucide="clipboard-x"></i>
+                    <h3>Nenhum registro encontrado</h3>
+                    <p>Altere os filtros ou registre um novo cuidado.</p>
+                </div>
+
+            </section>
+
+            <p class="demo-notice" id="careDataNotice">
+                <i data-lucide="info"></i>
+                Os dados exibidos são demonstrativos enquanto a integração com o backend não estiver disponível.
+            </p>
+
+        </section>
+    </main>
+</div>
+
+<!-- MODAL DE REGISTRO -->
+<div class="modal-overlay" id="careModal" hidden>
+
+    <section class="animal-modal care-modal" role="dialog" aria-modal="true" aria-labelledby="careModalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">ACOMPANHAMENTO</span>
+                <h2 id="careModalTitle">Registrar cuidado</h2>
+                <p>Informe os dados do atendimento ou procedimento.</p>
+            </div>
+
+            <button class="modal-close" id="closeCareModal" type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="careForm">
+
+            <input type="hidden" id="careId">
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="careAnimal">Animal *</label>
+                    <select id="careAnimal" required>
+                        <option value="">Selecione o animal</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="careType">Tipo de cuidado *</label>
+                    <select id="careType" required>
+                        <option value="">Selecione</option>
+                        <option value="Consulta">Consulta</option>
+                        <option value="Vacina">Vacina</option>
+                        <option value="Medicamento">Medicamento</option>
+                        <option value="Retorno">Retorno</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="careDate">Data do cuidado *</label>
+                    <input type="date" id="careDate" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="careNextDate">Próximo cuidado</label>
+                    <input type="date" id="careNextDate">
+                </div>
+
+                <div class="form-field">
+                    <label for="careProfessional">Responsável / profissional</label>
+                    <input type="text" id="careProfessional" maxlength="120" placeholder="Nome do profissional">
+                </div>
+
+                <div class="form-field">
+                    <label for="careStatus">Situação *</label>
+                    <select id="careStatus" required>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Concluído">Concluído</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="careDescription">Descrição / orientações</label>
+                    <textarea id="careDescription" rows="4" placeholder="Descreva o procedimento, medicamento ou orientação..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelCare" type="button">Cancelar</button>
+
+                <button class="primary-button" type="submit" id="saveCare">
+                    <i data-lucide="save"></i>
+                    Salvar registro
+                </button>
+            </div>
+
+            <p class="form-feedback" id="careFeedback" role="alert"></p>
+
+        </form>
+    </section>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/petcare.js"></script>
+
+</body>
+</html>

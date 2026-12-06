@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | PetGestão</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- Fundo usado quando o menu abre no celular -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- MENU LATERAL -->
+        <aside class="sidebar" id="sidebar">
+
+            <div class="sidebar-brand">
+                <div class="brand-icon">
+                    <i data-lucide="paw-print"></i>
+                </div>
+
+                <div class="brand-text">
+                    <h2>PetGestão</h2>
+                    <span>Gestão que transforma</span>
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <span class="sidebar-label">MENU PRINCIPAL</span>
+
+                <nav class="sidebar-nav">
+                    <a href="dashboard.html" class="nav-link active">
+                        <i data-lucide="layout-dashboard"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="animais.html" class="nav-link">
+                        <i data-lucide="paw-print"></i>
+                        <span>Animais</span>
+                    </a>
+
+                    <a href="petcare.html" class="nav-link">
+                        <i data-lucide="heart-pulse"></i>
+                        <span>PetCare</span>
+                    </a>
+
+                    <a href="ajudapet.html" class="nav-link">
+                        <i data-lucide="hand-heart"></i>
+                        <span>AjudaPet</span>
+                    </a>
+
+                    <a href="voluntpet.html" class="nav-link">
+                        <i data-lucide="users"></i>
+                        <span>VoluntPet</span>
+                    </a>
+
+                    <a href="lar-temporario.html" class="nav-link">
+                        <i data-lucide="house"></i>
+                        <span>Lar Temporário</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-help">
+                    <i data-lucide="circle-help"></i>
+                    <div>
+                        <strong>Precisa de ajuda?</strong>
+                        <span>Consulte o suporte.</span>
+                    </div>
+                </div>
+
+                <a href="login.html" class="nav-link logout-link">
+                    <i data-lucide="log-out"></i>
+                    <span>Sair</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+
+            <!-- BARRA SUPERIOR -->
+            <header class="topbar">
+
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    id="menuToggle"
+                    aria-label="Abrir menu"
+                    aria-expanded="false"
+                    aria-controls="sidebar"
+                >
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        id="globalSearch"
+                        placeholder="Pesquisar animais, voluntários, doações..."
+                        aria-label="Pesquisar no dashboard"
+                    >
+                </div>
+
+                <div class="topbar-actions">
+                    <button class="icon-button notification-button" type="button" aria-label="Notificações">
+                        <i data-lucide="bell"></i>
+                        <span class="notification-dot"></span>
+                    </button>
+
+                    <div class="profile-area">
+                        <div class="profile-avatar" id="userAvatar">I</div>
+
+                        <div class="profile-info">
+                            <strong id="userName">Usuário</strong>
+                            <span id="userRole">Administrador</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ÁREA DO DASHBOARD -->
+            <div class="dashboard-container">
+
+                <!-- APRESENTAÇÃO -->
+                <section class="welcome-section">
+                    <div>
+                        <span class="welcome-date" id="currentDate"></span>
+                        <h1>Olá, <span id="welcomeName">Usuário</span>!</h1>
+                        <p>Acompanhe as principais informações da sua organização.</p>
+                    </div>
+
+                    <div class="organization-badge">
+                        <i data-lucide="building-2"></i>
+                        <span id="organizationName">Minha organização</span>
+                    </div>
+                </section>
+
+                <!-- FILTROS -->
+                <section class="filter-section">
+                    <div class="filter-heading">
+                        <div>
+                            <h2>Visão geral</h2>
+                            <p>Acompanhe os dados de gestão.</p>
+                        </div>
+
+                        <div class="period-filter">
+                            <label for="periodFilter">Período:</label>
+
+                            <select id="periodFilter">
+                                <option value="week">Esta semana</option>
+                                <option value="month" selected>Este mês</option>
+                                <option value="year">Este ano</option>
+                                <option value="all">Todo o período</option>
+                                <option value="custom">Personalizado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="custom-date-filter" id="customDateFilter" hidden>
+                        <div>
+                            <label for="startDate">Data inicial</label>
+                            <input type="date" id="startDate">
+                        </div>
+
+                        <div>
+                            <label for="endDate">Data final</label>
+                            <input type="date" id="endDate">
+                        </div>
+
+                        <button type="button" class="primary-button" id="applyDateFilter">
+                            Aplicar período
+                        </button>
+                    </div>
+                </section>
+
+                <!-- AVISO DE DADOS -->
+                <div class="demo-notice" id="demoNotice">
+                    <i data-lucide="info"></i>
+                    <span>Você está visualizando dados demonstrativos. Eles serão substituídos pelos dados reais após a integração com o backend.</span>
+                </div>
+
+                <!-- INDICADORES -->
+                <section class="stats-grid" aria-label="Indicadores gerais">
+
+                    <article class="stat-card searchable">
+                        <div class="stat-icon blue">
+                            <i data-lucide="paw-print"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span>Animais cadastrados</span>
+                            <strong id="totalAnimals">0</strong>
+                            <small>Total de animais</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card searchable">
+                        <div class="stat-icon green">
+                            <i data-lucide="heart-handshake"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span>Adoções realizadas</span>
+                            <strong id="totalAdoptions">0</strong>
+                            <small>Animais adotados</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card searchable">
+                        <div class="stat-icon orange">
+                            <i data-lucide="stethoscope"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span>Cuidados pendentes</span>
+                            <strong id="pendingCare">0</strong>
+                            <small>Precisam de atenção</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card searchable">
+                        <div class="stat-icon purple">
+                            <i data-lucide="house"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span>Lares temporários</span>
+                            <strong id="activeFosters">0</strong>
+                            <small>Ativos</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card searchable">
+                        <div class="stat-icon cyan">
+                            <i data-lucide="users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span>Voluntários</span>
+                            <strong id="activeVolunteers">0</strong>
+                            <small>Ativos</small>
+                        </div>
+                    </article>
+
+                    <article class="stat-card searchable">
+                        <div class="stat-icon pink">
+                            <i data-lucide="gift"></i>
+                        </div>
+                        <div class="stat-content">
+                            <span>Doações recebidas</span>
+                            <strong id="totalDonations">0</strong>
+                            <small>Quantidade de doações</small>
+                        </div>
+                    </article>
+
+                </section>
+
+                <!-- GRÁFICOS -->
+                <section class="charts-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Indicadores e estatísticas</h2>
+                            <p>Visualize os dados da organização.</p>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+
+                        <!-- GRÁFICO 1 -->
+                        <article class="chart-card searchable">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Situação dos animais</h3>
+                                    <p>Distribuição dos animais cadastrados.</p>
+                                </div>
+                                <span class="chart-tag">Animais</span>
+                            </div>
+
+                            <div class="chart-container doughnut-container">
+                                <canvas id="animalsChart"></canvas>
+                            </div>
+                        </article>
+
+                        <!-- GRÁFICO 2 -->
+                        <article class="chart-card searchable">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Entrada e adoção</h3>
+                                    <p>Comparação entre entradas e adoções.</p>
+                                </div>
+                                <span class="chart-tag">Movimentação</span>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="adoptionsChart"></canvas>
+                            </div>
+                        </article>
+
+                        <!-- GRÁFICO 3 -->
+                        <article class="chart-card searchable">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Histórico de doações</h3>
+                                    <p>Quantidade de doações recebidas.</p>
+                                </div>
+                                <span class="chart-tag">Doações</span>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="donationsChart"></canvas>
+                            </div>
+                        </article>
+
+                        <!-- GRÁFICO 4 -->
+                        <article class="chart-card searchable">
+                            <div class="chart-header">
+                                <div>
+                                    <h3>Estoque por categoria</h3>
+                                    <p>Quantidade de itens disponíveis.</p>
+                                </div>
+                                <span class="chart-tag">Estoque</span>
+                            </div>
+
+                            <div class="chart-container">
+                                <canvas id="stockChart"></canvas>
+                            </div>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- INFORMAÇÕES COMPLEMENTARES -->
+                <section class="bottom-grid">
+
+                    <article class="information-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Alertas e pendências</h3>
+                                <p>Informações que precisam de atenção.</p>
+                            </div>
+                            <i data-lucide="alert-circle"></i>
+                        </div>
+
+                        <div class="information-list" id="alertsList"></div>
+                    </article>
+
+                    <article class="information-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Próximos compromissos</h3>
+                                <p>Agenda da organização.</p>
+                            </div>
+                            <i data-lucide="calendar-days"></i>
+                        </div>
+
+                        <div class="information-list" id="appointmentsList"></div>
+                    </article>
+
+                    <article class="information-card activity-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Atividades recentes</h3>
+                                <p>Últimas movimentações registradas.</p>
+                            </div>
+                            <i data-lucide="activity"></i>
+                        </div>
+
+                        <div class="information-list" id="activitiesList"></div>
+                    </article>
+
+                </section>
+
+                <footer class="dashboard-footer">
+                    <span>PetGestão</span>
+                    <span>Gestão e cuidado em um só lugar.</span>
+                </footer>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/api.js"></script>
+    <script src="../assets/js/dashboard.js"></script>
+</body>
+</html>

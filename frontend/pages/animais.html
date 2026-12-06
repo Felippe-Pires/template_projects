@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animais | PetGestão</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animais.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<div class="app-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i data-lucide="paw-print"></i>
+            </div>
+            <div>
+                <strong>PetGestão</strong>
+                <span>Gestão que transforma</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">MENU PRINCIPAL</span>
+
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="animais.html" class="nav-link active">
+                <i data-lucide="paw-print"></i>
+                <span>Animais</span>
+            </a>
+
+            <a href="petcare.html" class="nav-link">
+                <i data-lucide="heart-pulse"></i>
+                <span>PetCare</span>
+            </a>
+
+            <a href="ajudapet.html" class="nav-link">
+                <i data-lucide="hand-heart"></i>
+                <span>AjudaPet</span>
+            </a>
+
+            <a href="voluntpet.html" class="nav-link">
+                <i data-lucide="users"></i>
+                <span>VoluntPet</span>
+            </a>
+
+            <a href="lar-temporario.html" class="nav-link">
+                <i data-lucide="house"></i>
+                <span>Lar Temporário</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="login.html" class="nav-link">
+                <i data-lucide="log-out"></i>
+                <span>Sair</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="search" id="globalSearch" placeholder="Pesquisar no sistema...">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-area">
+                    <div class="profile-avatar">I</div>
+                    <div class="profile-info">
+                        <strong>Isadora</strong>
+                        <span>Administradora</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="animals-container">
+
+            <!-- CABEÇALHO DA PÁGINA -->
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">GERENCIAMENTO</span>
+                    <h1>Animais</h1>
+                    <p>Gerencie os animais cadastrados na sua organização.</p>
+                </div>
+
+                <button class="primary-button" id="openAnimalModal">
+                    <i data-lucide="plus"></i>
+                    Cadastrar animal
+                </button>
+            </div>
+
+            <!-- INDICADORES -->
+            <section class="animal-stats">
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-blue">
+                        <i data-lucide="paw-print"></i>
+                    </div>
+                    <div>
+                        <span>Total de animais</span>
+                        <strong id="statTotal">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-green">
+                        <i data-lucide="heart"></i>
+                    </div>
+                    <div>
+                        <span>Disponíveis para adoção</span>
+                        <strong id="statAvailable">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-orange">
+                        <i data-lucide="activity"></i>
+                    </div>
+                    <div>
+                        <span>Em tratamento</span>
+                        <strong id="statTreatment">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-purple">
+                        <i data-lucide="house"></i>
+                    </div>
+                    <div>
+                        <span>Em lar temporário</span>
+                        <strong id="statFoster">0</strong>
+                    </div>
+                </article>
+            </section>
+
+            <!-- LISTAGEM -->
+            <section class="animals-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Lista de animais</h2>
+                        <p>Acompanhe e gerencie os cadastros.</p>
+                    </div>
+
+                    <span class="result-count" id="resultCount">0 animais</span>
+                </div>
+
+                <div class="animal-filters">
+                    <div class="filter-search">
+                        <i data-lucide="search"></i>
+                        <input type="search" id="animalSearch" placeholder="Buscar por nome ou raça...">
+                    </div>
+
+                    <select id="speciesFilter" aria-label="Filtrar por espécie">
+                        <option value="">Todas as espécies</option>
+                        <option value="Cachorro">Cachorro</option>
+                        <option value="Gato">Gato</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+
+                    <select id="statusFilter" aria-label="Filtrar por status">
+                        <option value="">Todos os status</option>
+                        <option value="Disponível">Disponível</option>
+                        <option value="Em tratamento">Em tratamento</option>
+                        <option value="Em lar temporário">Em lar temporário</option>
+                        <option value="Adotado">Adotado</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="animals-table">
+                        <thead>
+                            <tr>
+                                <th>Animal</th>
+                                <th>Espécie</th>
+                                <th>Sexo</th>
+                                <th>Idade</th>
+                                <th>Porte</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="animalsTableBody">
+                            <tr>
+                                <td colspan="7" class="loading-cell">Carregando animais...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="empty-state" id="emptyState" hidden>
+                    <i data-lucide="search-x"></i>
+                    <h3>Nenhum animal encontrado</h3>
+                    <p>Tente alterar os filtros ou cadastre um novo animal.</p>
+                </div>
+
+            </section>
+
+            <p class="demo-notice" id="dataNotice">
+                <i data-lucide="info"></i>
+                Os dados exibidos são demonstrativos enquanto a integração com o backend não estiver disponível.
+            </p>
+
+        </section>
+    </main>
+</div>
+
+<!-- MODAL DE CADASTRO / EDIÇÃO -->
+<div class="modal-overlay" id="animalModal" hidden>
+    <section class="animal-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">CADASTRO</span>
+                <h2 id="modalTitle">Cadastrar animal</h2>
+                <p>Preencha as informações do animal.</p>
+            </div>
+
+            <button class="modal-close" id="closeAnimalModal" type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="animalForm">
+
+            <input type="hidden" id="animalId">
+
+            <div class="form-grid">
+                <div class="form-field">
+                    <label for="animalName">Nome do animal *</label>
+                    <input type="text" id="animalName" required maxlength="100" placeholder="Ex.: Mel">
+                </div>
+
+                <div class="form-field">
+                    <label for="animalSpecies">Espécie *</label>
+                    <select id="animalSpecies" required>
+                        <option value="">Selecione</option>
+                        <option value="Cachorro">Cachorro</option>
+                        <option value="Gato">Gato</option>
+                        <option value="Outro">Outro</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="animalBreed">Raça</label>
+                    <input type="text" id="animalBreed" maxlength="100" placeholder="Ex.: Sem raça definida">
+                </div>
+
+                <div class="form-field">
+                    <label for="animalSex">Sexo *</label>
+                    <select id="animalSex" required>
+                        <option value="">Selecione</option>
+                        <option value="Fêmea">Fêmea</option>
+                        <option value="Macho">Macho</option>
+                        <option value="Não identificado">Não identificado</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="animalAge">Idade</label>
+                    <input type="text" id="animalAge" placeholder="Ex.: 2 anos">
+                </div>
+
+                <div class="form-field">
+                    <label for="animalSize">Porte *</label>
+                    <select id="animalSize" required>
+                        <option value="">Selecione</option>
+                        <option value="Pequeno">Pequeno</option>
+                        <option value="Médio">Médio</option>
+                        <option value="Grande">Grande</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="animalStatus">Status *</label>
+                    <select id="animalStatus" required>
+                        <option value="Disponível">Disponível</option>
+                        <option value="Em tratamento">Em tratamento</option>
+                        <option value="Em lar temporário">Em lar temporário</option>
+                        <option value="Adotado">Adotado</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="animalDescription">Observações</label>
+                    <textarea id="animalDescription" rows="3" placeholder="Informações adicionais sobre o animal..."></textarea>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelAnimal" type="button">Cancelar</button>
+                <button class="primary-button" type="submit" id="saveAnimal">
+                    <i data-lucide="save"></i>
+                    Salvar animal
+                </button>
+            </div>
+
+            <p class="form-feedback" id="formFeedback" role="alert"></p>
+        </form>
+    </section>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/animais.js"></script>
+
+</body>
+</html>
