@@ -1,4 +1,3 @@
-
 /* ========================================
    PETGESTÃO - MÓDULO AJUDAPET
 ======================================== */
@@ -163,30 +162,40 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // NORMALIZAÇÃO DOS DADOS DA API
+    // CONVERSÃO ENTRE O FRONT E A API
+    const UNIT_API_TO_UI = { un: "Unidades", kg: "Kg", l: "Litros", pct: "Pacotes" };
+
+    function unitToApi(value) {
+        const text = String(value ?? "").trim().toLowerCase();
+        if (text.startsWith("kg") || text.startsWith("quil")) return "kg";
+        if (text === "l" || text.startsWith("lit")) return "l";
+        if (text.startsWith("pac")) return "pct";
+        return "un";
+    }
+
     function normalizeDonation(item) {
         return {
             id: item.id,
-            donor: item.donor ?? item.doador ?? "",
-            type: item.type ?? item.tipo ?? "Outros",
-            description: item.description ?? item.descricao ?? "",
-            quantity: Number(item.quantity ?? item.quantidade ?? 0),
-            unit: item.unit ?? item.unidade ?? "Unidades",
-            date: item.date ?? item.data ?? "",
-            status: item.status ?? "Recebida",
-            notes: item.notes ?? item.observacoes ?? ""
+            donor: item.doador_nome || item.doador_cadastro || "",
+            type: item.tipo_doacao || "Outros",
+            description: item.descricao || item.produto_nome || "",
+            quantity: Number(item.quantidade ?? 0),
+            unit: UNIT_API_TO_UI[item.produto_unidade] || "Unidades",
+            date: item.data ?? "",
+            status: item.status === "pendente" ? "Pendente" : "Recebida",
+            notes: item.observacao ?? ""
         };
     }
 
     function normalizeStock(item) {
         return {
             id: item.id,
-            name: item.name ?? item.nome ?? "",
-            category: item.category ?? item.categoria ?? "Outros",
-            quantity: Number(item.quantity ?? item.quantidade ?? 0),
-            unit: item.unit ?? item.unidade ?? "Unidades",
-            minimum: Number(item.minimum ?? item.estoque_minimo ?? 0),
-            notes: item.notes ?? item.observacoes ?? ""
+            name: item.nome ?? "",
+            category: item.categoria || "Outros",
+            quantity: Number(item.saldo ?? 0),
+            unit: UNIT_API_TO_UI[item.unidade] || "Unidades",
+            minimum: Number(item.estoque_minimo ?? 0),
+            notes: item.observacoes ?? ""
         };
     }
 
@@ -429,14 +438,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getDonationApiData(data) {
         return {
-            donor: data.donor,
-            type: data.type,
-            description: data.description,
-            quantity: data.quantity,
-            unit: data.unit,
-            date: data.date,
-            status: data.status,
-            notes: data.notes
+            doador_nome: data.donor,
+            tipo_doacao: data.type,
+            descricao: data.description,
+            produto_nome_novo: data.description,
+            quantidade: data.quantity,
+            unidade: unitToApi(data.unit),
+            data: data.date,
+            status: data.status === "Pendente" ? "pendente" : "recebida",
+            observacao: (data.notes || "").slice(0, 200)
         };
     }
 
@@ -648,12 +658,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function getStockApiData(data) {
         return {
-            name: data.name,
-            category: data.category,
-            unit: data.unit,
-            quantity: data.quantity,
-            minimum: data.minimum,
-            notes: data.notes
+            nome: data.name,
+            categoria: data.category,
+            unidade: unitToApi(data.unit),
+            quantidade: data.quantity,
+            estoque_minimo: data.minimum,
+            observacoes: data.notes
         };
     }
 

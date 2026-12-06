@@ -33,10 +33,14 @@ class DoadorSerializer(serializers.ModelSerializer):
 class ProdutoSerializer(serializers.ModelSerializer):
     saldo = serializers.SerializerMethodField()
     estoque_baixo = serializers.SerializerMethodField()
+    quantidade = serializers.IntegerField(write_only=True, required=False, min_value=0)
 
     class Meta:
         model = Produto
-        fields = ["id", "organizacao", "nome", "unidade", "estoque_minimo", "saldo", "estoque_baixo"]
+        fields = [
+            "id", "organizacao", "nome", "unidade", "estoque_minimo",
+            "categoria", "observacoes", "quantidade", "saldo", "estoque_baixo",
+        ]
         extra_kwargs = ORG_OPCIONAL
 
     def get_saldo(self, obj) -> int:
@@ -45,16 +49,17 @@ class ProdutoSerializer(serializers.ModelSerializer):
     def get_estoque_baixo(self, obj) -> bool:
         return obj.saldo() <= obj.estoque_minimo
 
-
 class MovimentacaoSerializer(serializers.ModelSerializer):
     produto_nome = serializers.CharField(source="produto.nome", read_only=True)
-    doador_nome = serializers.CharField(source="doador.nome", read_only=True, allow_null=True)
+    produto_unidade = serializers.CharField(source="produto.unidade", read_only=True)
+    doador_cadastro = serializers.CharField(source="doador.nome", read_only=True, allow_null=True)
 
     class Meta:
         model = Movimentacao
         fields = [
-            "id", "produto", "produto_nome", "tipo", "quantidade",
-            "data", "doador", "doador_nome", "observacao", "criado_em",
+            "id", "produto", "produto_nome", "produto_unidade", "tipo", "quantidade",
+            "data", "doador", "doador_nome", "doador_cadastro", "observacao",
+            "tipo_doacao", "descricao", "status", "criado_em",
         ]
         read_only_fields = ["criado_em"]
 
@@ -76,9 +81,19 @@ class MovimentacaoSerializer(serializers.ModelSerializer):
 
 
 class DoacaoSerializer(MovimentacaoSerializer):
+    produto = serializers.PrimaryKeyRelatedField(queryset=Produto.objects.all(), required=False)
+    produto_nome_novo = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    unidade = serializers.ChoiceField(choices=Produto.UNIDADES, write_only=True, required=False)
+
     class Meta(MovimentacaoSerializer.Meta):
+        fields = MovimentacaoSerializer.Meta.fields + ["produto_nome_novo", "unidade"]
         read_only_fields = ["tipo", "criado_em"]
 
+    def validate(self, dados):
+        if not self.instance and not dados.get("produto"):
+            if not (dados.get("produto_nome_novo") or dados.get("descricao")):
+                raise serializers.ValidationError({"descricao": "Informe o item doado."})
+        return super().validate(dados)
 
 class AcolhedorSerializer(serializers.ModelSerializer):
     vagas_disponiveis = serializers.SerializerMethodField()

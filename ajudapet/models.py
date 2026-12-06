@@ -18,7 +18,7 @@ class Doador(models.Model):
         ordering = ["nome"]
         verbose_name_plural = "Doadores"
 
-    def __str__(self):
+    def _str_(self):
         return self.nome
 
 
@@ -31,21 +31,28 @@ class Produto(models.Model):
     nome = models.CharField(max_length=100)
     unidade = models.CharField(max_length=5, choices=UNIDADES, default="un")
     estoque_minimo = models.PositiveIntegerField(default=0)
+    categoria = models.CharField(max_length=40, blank=True)
+    observacoes = models.TextField(blank=True)
 
     class Meta:
         ordering = ["nome"]
 
-    def __str__(self):
+    def _str_(self):
         return self.nome
 
     def saldo(self):
-        entradas = self.movimentacoes.filter(tipo="entrada").aggregate(t=Sum("quantidade"))["t"] or 0
+        entradas = (
+            self.movimentacoes.filter(tipo="entrada", status="recebida")
+            .aggregate(t=Sum("quantidade"))["t"]
+            or 0
+        )
         saidas = self.movimentacoes.filter(tipo="saida").aggregate(t=Sum("quantidade"))["t"] or 0
         return entradas - saidas
 
 
 class Movimentacao(models.Model):
     TIPOS = [("entrada", "Entrada"), ("saida", "Saída")]
+    STATUS = [("recebida", "Recebida"), ("pendente", "Pendente")]
 
     produto = models.ForeignKey(Produto, on_delete=models.CASCADE, related_name="movimentacoes")
     tipo = models.CharField(max_length=10, choices=TIPOS)
@@ -55,6 +62,10 @@ class Movimentacao(models.Model):
         Doador, on_delete=models.SET_NULL, null=True, blank=True, related_name="doacoes"
     )
     observacao = models.CharField(max_length=200, blank=True)
+    doador_nome = models.CharField(max_length=150, blank=True)
+    tipo_doacao = models.CharField(max_length=30, blank=True)
+    descricao = models.CharField(max_length=200, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS, default="recebida")
     criado_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -62,5 +73,5 @@ class Movimentacao(models.Model):
         verbose_name = "Movimentação"
         verbose_name_plural = "Movimentações"
 
-    def __str__(self):
+    def _str_(self):
         return f"{self.get_tipo_display()} - {self.produto.nome}"

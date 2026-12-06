@@ -90,6 +90,27 @@ class EstoqueViewSet(BaseViewSet):
     serializer_class = ProdutoSerializer
     ordenacao = ("nome",)
 
+    def perform_create(self, serializer):
+        self._qtd = serializer.validated_data.pop("quantidade", None)
+        super().perform_create(serializer)
+
+    def perform_update(self, serializer):
+        self._qtd = serializer.validated_data.pop("quantidade", None)
+        super().perform_update(serializer)
+
+    def depois_de_salvar(self, produto):
+        qtd = getattr(self, "_qtd", None)
+        if qtd is None:
+            return
+        diferenca = qtd - produto.saldo()
+        if diferenca:
+            Movimentacao.objects.create(
+                produto=produto,
+                tipo="entrada" if diferenca > 0 else "saida",
+                quantidade=abs(diferenca),
+                observacao="Ajuste de estoque",
+            )
+
 
 class MovimentacaoViewSet(BaseViewSet):
     modelo = Movimentacao
@@ -105,12 +126,45 @@ class MovimentacaoViewSet(BaseViewSet):
 
 class DoacaoViewSet(MovimentacaoViewSet):
     serializer_class = DoacaoSerializer
+    http_method_names = ["get", "post", "put", "patch", "delete", "head", "options"]
 
     def get_queryset(self):
-        return super().get_queryset().filter(tipo="entrada")
+        return (
+            super().get_queryset()
+            .filter(tipo="entrada")
+            .exclude(observacao="Ajuste de estoque")
+        )
 
     def extras(self):
         return {"tipo": "entrada"}
+
+    def perform_create(self, serializer):
+        dados = serializer.validated_data
+        nome = (dados.pop("produto_nome_novo", "") or dados.get("descricao") or "").strip()
+        unidade = dados.pop("unidade", "un")
+        if not dados.get("produto"):
+            perfil = self.perfil()
+            if perfil.organizacao is None:
+                raise ValidationError({"produto": "Escolha um produto (administrador sem organização)."})
+            produto, _ = Produto.objects.get_or_create(
+                organizacao=perfil.organizacao, nome=nome, defaults={"unidade": unidade}
+            )
+            if produto.unidade != unidade:
+                produto.unidade = unidade
+                produto.save(update_fields=["unidade"])
+            dados["produto"] = produto
+        serializer.save(**self.extras())
+
+    def perform_update(self, serializer):
+        serializer.validated_data.pop("produto_nome_novo", None)
+        serializer.validated_data.pop("unidade", None)
+        serializer.save()
+
+    def handle_exception(self, exc):
+        resposta = super().handle_exception(exc)
+        if resposta.status_code == 400:
+            print("ERRO 400 DOACAO:", resposta.data)
+        return resposta
 
 
 class VoluntarioViewSet(BaseViewSet):
