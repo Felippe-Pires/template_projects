@@ -9,7 +9,7 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+from django.core.management.utils import get_random_secret_key
 import os
 from pathlib import Path
 
@@ -38,7 +38,7 @@ DEBUG = env_bool("DJANGO_DEBUG", True)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "")
 if not SECRET_KEY:
     if DEBUG:
-        SECRET_KEY = "chave-somente-para-desenvolvimento-local-nao-usar-em-producao"
+        SECRET_KEY = get_random_secret_key()
     else:
         raise ImproperlyConfigured("Defina DJANGO_SECRET_KEY quando DEBUG=False.")
 
