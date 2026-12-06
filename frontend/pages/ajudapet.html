@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AjudaPet | PetGestão</title>
+
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/components.css">
+    <link rel="stylesheet" href="../assets/css/animais.css">
+    <link rel="stylesheet" href="../assets/css/ajudapet.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i data-lucide="paw-print"></i>
+            </div>
+            <div>
+                <strong>PetGestão</strong>
+                <span>Gestão que transforma</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-title">MENU PRINCIPAL</span>
+
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="animais.html" class="nav-link">
+                <i data-lucide="paw-print"></i>
+                <span>Animais</span>
+            </a>
+
+            <a href="petcare.html" class="nav-link">
+                <i data-lucide="heart-pulse"></i>
+                <span>PetCare</span>
+            </a>
+
+            <a href="ajudapet.html" class="nav-link active">
+                <i data-lucide="hand-heart"></i>
+                <span>AjudaPet</span>
+            </a>
+
+            <a href="voluntpet.html" class="nav-link">
+                <i data-lucide="users"></i>
+                <span>VoluntPet</span>
+            </a>
+
+            <a href="lar-temporario.html" class="nav-link">
+                <i data-lucide="house"></i>
+                <span>Lar Temporário</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="login.html" class="nav-link">
+                <i data-lucide="log-out"></i>
+                <span>Sair</span>
+            </a>
+        </div>
+
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
+                <i data-lucide="menu"></i>
+            </button>
+
+            <div class="search-box">
+                <i data-lucide="search"></i>
+                <input type="search" id="globalSearch" placeholder="Pesquisar no sistema...">
+            </div>
+
+            <div class="topbar-actions">
+                <button class="icon-button" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-area">
+                    <div class="profile-avatar">I</div>
+                    <div class="profile-info">
+                        <strong>Isadora</strong>
+                        <span>Administradora</span>
+                    </div>
+                </div>
+            </div>
+
+        </header>
+
+        <section class="animals-container help-container">
+
+            <!-- CABEÇALHO -->
+            <div class="page-heading">
+                <div>
+                    <span class="page-eyebrow">APOIO E RECURSOS</span>
+                    <h1>AjudaPet</h1>
+                    <p>Gerencie as doações recebidas e acompanhe os recursos da organização.</p>
+                </div>
+            </div>
+
+            <!-- INDICADORES -->
+            <section class="animal-stats help-stats">
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-blue">
+                        <i data-lucide="hand-heart"></i>
+                    </div>
+                    <div>
+                        <span>Total de doações</span>
+                        <strong id="statDonations">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-green">
+                        <i data-lucide="package-check"></i>
+                    </div>
+                    <div>
+                        <span>Itens cadastrados</span>
+                        <strong id="statItems">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-orange">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div>
+                        <span>Estoque baixo</span>
+                        <strong id="statLowStock">0</strong>
+                    </div>
+                </article>
+
+                <article class="animal-stat-card">
+                    <div class="stat-icon stat-purple">
+                        <i data-lucide="boxes"></i>
+                    </div>
+                    <div>
+                        <span>Tipos de produtos</span>
+                        <strong id="statCategories">0</strong>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- ABAS -->
+            <section class="help-panel">
+
+                <div class="help-tabs" role="tablist" aria-label="Gerenciamento AjudaPet">
+
+                    <button class="help-tab active" id="donationsTab"
+                        type="button" role="tab" aria-selected="true"
+                        aria-controls="donationsSection">
+                        <i data-lucide="hand-heart"></i>
+                        Doações
+                    </button>
+
+                    <button class="help-tab" id="stockTab"
+                        type="button" role="tab" aria-selected="false"
+                        aria-controls="stockSection">
+                        <i data-lucide="package"></i>
+                        Estoque
+                    </button>
+
+                </div>
+
+                <!-- ABA DOAÇÕES -->
+                <section id="donationsSection" class="help-tab-content active"
+                    role="tabpanel" aria-labelledby="donationsTab">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Doações recebidas</h2>
+                            <p>Registre e acompanhe as contribuições recebidas pela organização.</p>
+                        </div>
+
+                        <button class="primary-button" id="openDonationModal" type="button">
+                            <i data-lucide="plus"></i>
+                            Registrar doação
+                        </button>
+                    </div>
+
+                    <div class="animal-filters help-filters">
+
+                        <div class="filter-search">
+                            <i data-lucide="search"></i>
+                            <input type="search" id="donationSearch"
+                                placeholder="Buscar por doador ou item...">
+                        </div>
+
+                        <select id="donationTypeFilter" aria-label="Filtrar tipo de doação">
+                            <option value="">Todos os tipos</option>
+                            <option value="Ração">Ração</option>
+                            <option value="Medicamentos">Medicamentos</option>
+                            <option value="Acessórios">Acessórios</option>
+                            <option value="Higiene">Higiene</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+
+                        <select id="donationStatusFilter" aria-label="Filtrar situação">
+                            <option value="">Todas as situações</option>
+                            <option value="Recebida">Recebida</option>
+                            <option value="Pendente">Pendente</option>
+                        </select>
+
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="animals-table help-table">
+                            <thead>
+                                <tr>
+                                    <th>Doador</th>
+                                    <th>Tipo</th>
+                                    <th>Descrição</th>
+                                    <th>Quantidade</th>
+                                    <th>Data</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="donationsTableBody">
+                                <tr>
+                                    <td colspan="7" class="loading-cell">Carregando doações...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="donationsEmptyState" hidden>
+                        <i data-lucide="hand-heart"></i>
+                        <h3>Nenhuma doação encontrada</h3>
+                        <p>Altere os filtros ou registre uma nova doação.</p>
+                    </div>
+
+                </section>
+
+                <!-- ABA ESTOQUE -->
+                <section id="stockSection" class="help-tab-content"
+                    role="tabpanel" aria-labelledby="stockTab" hidden>
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Controle de estoque</h2>
+                            <p>Acompanhe os produtos e materiais disponíveis.</p>
+                        </div>
+
+                        <button class="primary-button" id="openStockModal" type="button">
+                            <i data-lucide="plus"></i>
+                            Cadastrar item
+                        </button>
+                    </div>
+
+                    <div class="stock-warning" id="stockWarning" hidden>
+                        <i data-lucide="alert-triangle"></i>
+                        <div>
+                            <strong>Atenção ao estoque!</strong>
+                            <span>Existem produtos com quantidade igual ou inferior ao estoque mínimo.</span>
+                        </div>
+                    </div>
+
+                    <div class="animal-filters help-filters">
+
+                        <div class="filter-search">
+                            <i data-lucide="search"></i>
+                            <input type="search" id="stockSearch"
+                                placeholder="Buscar produto...">
+                        </div>
+
+                        <select id="stockCategoryFilter" aria-label="Filtrar categoria">
+                            <option value="">Todas as categorias</option>
+                            <option value="Ração">Ração</option>
+                            <option value="Medicamentos">Medicamentos</option>
+                            <option value="Higiene">Higiene</option>
+                            <option value="Acessórios">Acessórios</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+
+                        <select id="stockSituationFilter" aria-label="Filtrar estoque">
+                            <option value="">Todas as situações</option>
+                            <option value="normal">Estoque normal</option>
+                            <option value="low">Estoque baixo</option>
+                        </select>
+
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table class="animals-table help-table">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Categoria</th>
+                                    <th>Quantidade</th>
+                                    <th>Unidade</th>
+                                    <th>Estoque mínimo</th>
+                                    <th>Situação</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="stockTableBody">
+                                <tr>
+                                    <td colspan="7" class="loading-cell">Carregando estoque...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="stockEmptyState" hidden>
+                        <i data-lucide="package-open"></i>
+                        <h3>Nenhum produto encontrado</h3>
+                        <p>Altere os filtros ou cadastre um novo item.</p>
+                    </div>
+
+                </section>
+
+            </section>
+
+            <p class="demo-notice" id="helpDataNotice">
+                <i data-lucide="info"></i>
+                Os dados exibidos são demonstrativos enquanto a integração com o backend não estiver disponível.
+            </p>
+
+        </section>
+    </main>
+</div>
+
+<!-- MODAL DE DOAÇÃO -->
+<div class="modal-overlay" id="donationModal" hidden>
+
+    <section class="animal-modal" role="dialog" aria-modal="true"
+        aria-labelledby="donationModalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">AJUDAPET</span>
+                <h2 id="donationModalTitle">Registrar doação</h2>
+                <p>Informe os dados da contribuição recebida.</p>
+            </div>
+
+            <button class="modal-close" id="closeDonationModal" type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="donationForm">
+
+            <input type="hidden" id="donationId">
+
+            <div class="form-grid">
+
+                <div class="form-field">
+                    <label for="donorName">Nome do doador *</label>
+                    <input type="text" id="donorName" required maxlength="120"
+                        placeholder="Nome da pessoa ou instituição">
+                </div>
+
+                <div class="form-field">
+                    <label for="donationType">Tipo de doação *</label>
+                    <select id="donationType" required>
+                        <option value="">Selecione</option>
+                        <option value="Ração">Ração</option>
+                        <option value="Medicamentos">Medicamentos</option>
+                        <option value="Acessórios">Acessórios</option>
+                        <option value="Higiene">Higiene</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="donationDescription">Descrição do item *</label>
+                    <input type="text" id="donationDescription" required maxlength="150"
+                        placeholder="Ex.: Ração para cães">
+                </div>
+
+                <div class="form-field">
+                    <label for="donationQuantity">Quantidade *</label>
+                    <input type="number" id="donationQuantity" min="0.01"
+                        step="0.01" required placeholder="Ex.: 10">
+                </div>
+
+                <div class="form-field">
+                    <label for="donationUnit">Unidade *</label>
+                    <select id="donationUnit" required>
+                        <option value="">Selecione</option>
+                        <option value="Unidades">Unidades</option>
+                        <option value="Kg">Kg</option>
+                        <option value="Litros">Litros</option>
+                        <option value="Pacotes">Pacotes</option>
+                        <option value="Caixas">Caixas</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="donationDate">Data de recebimento *</label>
+                    <input type="date" id="donationDate" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="donationStatus">Situação *</label>
+                    <select id="donationStatus" required>
+                        <option value="Recebida">Recebida</option>
+                        <option value="Pendente">Pendente</option>
+                    </select>
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="donationNotes">Observações</label>
+                    <textarea id="donationNotes" rows="3"
+                        placeholder="Informações adicionais sobre a doação..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelDonation" type="button">Cancelar</button>
+
+                <button class="primary-button" type="submit" id="saveDonation">
+                    <i data-lucide="save"></i>
+                    Salvar doação
+                </button>
+            </div>
+
+            <p class="form-feedback" id="donationFeedback" role="alert"></p>
+
+        </form>
+    </section>
+</div>
+
+<!-- MODAL DE ESTOQUE -->
+<div class="modal-overlay" id="stockModal" hidden>
+
+    <section class="animal-modal" role="dialog" aria-modal="true"
+        aria-labelledby="stockModalTitle">
+
+        <div class="modal-header">
+            <div>
+                <span class="page-eyebrow">AJUDAPET</span>
+                <h2 id="stockModalTitle">Cadastrar item</h2>
+                <p>Informe os dados do produto ou material.</p>
+            </div>
+
+            <button class="modal-close" id="closeStockModal" type="button" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="stockForm">
+
+            <input type="hidden" id="stockId">
+
+            <div class="form-grid">
+
+                <div class="form-field form-field-full">
+                    <label for="stockName">Nome do produto *</label>
+                    <input type="text" id="stockName" required maxlength="120"
+                        placeholder="Ex.: Ração para cães">
+                </div>
+
+                <div class="form-field">
+                    <label for="stockCategory">Categoria *</label>
+                    <select id="stockCategory" required>
+                        <option value="">Selecione</option>
+                        <option value="Ração">Ração</option>
+                        <option value="Medicamentos">Medicamentos</option>
+                        <option value="Higiene">Higiene</option>
+                        <option value="Acessórios">Acessórios</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="stockUnit">Unidade *</label>
+                    <select id="stockUnit" required>
+                        <option value="">Selecione</option>
+                        <option value="Unidades">Unidades</option>
+                        <option value="Kg">Kg</option>
+                        <option value="Litros">Litros</option>
+                        <option value="Pacotes">Pacotes</option>
+                        <option value="Caixas">Caixas</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="stockQuantity">Quantidade atual *</label>
+                    <input type="number" id="stockQuantity" min="0"
+                        step="0.01" required placeholder="Ex.: 20">
+                </div>
+
+                <div class="form-field">
+                    <label for="stockMinimum">Estoque mínimo *</label>
+                    <input type="number" id="stockMinimum" min="0"
+                        step="0.01" required placeholder="Ex.: 5">
+                </div>
+
+                <div class="form-field form-field-full">
+                    <label for="stockNotes">Observações</label>
+                    <textarea id="stockNotes" rows="3"
+                        placeholder="Informações adicionais sobre o produto..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button class="secondary-button" id="cancelStock" type="button">Cancelar</button>
+
+                <button class="primary-button" type="submit" id="saveStock">
+                    <i data-lucide="save"></i>
+                    Salvar item
+                </button>
+            </div>
+
+            <p class="form-feedback" id="stockFeedback" role="alert"></p>
+
+        </form>
+    </section>
+</div>
+
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/main.js"></script>
+<script src="../assets/js/ajudapet.js"></script>
+
+</body>
+</html>
