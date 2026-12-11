@@ -22,3 +22,8 @@ requests==2.34.2
 
 # Servidor de produção (não roda no Windows, só no deploy)
 gunicorn==27.0.1
+
+gunicorn
+whitenoise
+dj-database-url
+psycopg2-binary

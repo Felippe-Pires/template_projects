@@ -5,12 +5,41 @@ from django.views import View
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
 from adocoes.models import SolicitacaoAdocao
+from pataamiga.integracoes import ResultadoEnriquecimento as Enriquecimento
+from pataamiga.integracoes import enriquecer_pet
 from usuarios.mixins import OngRequiredMixin
 
 from .forms import PetFiltroForm, PetForm
 from .models import Pet
 
 PENDENTE = SolicitacaoAdocao.StatusPedido.PENDENTE
+
+
+class EnriquecerPetMixin:
+    """
+    Antes de salvar, preenche o temperamento pela API externa (TheDog/TheCatAPI).
+    Só consulta quando é cadastro novo, quando a raça/espécie mudou ou quando o
+    temperamento ainda está vazio. Se a API falhar, o pet é salvo do mesmo jeito.
+    """
+
+    def form_valid(self, form):
+        pet = form.instance
+        precisa = (
+            pet._state.adding
+            or not pet.temperamento
+            or {'raca', 'especie'} & set(form.changed_data)
+        )
+        if precisa:
+            resultado = enriquecer_pet(pet)
+            if resultado == Enriquecimento.INDISPONIVEL:
+                messages.warning(
+                    self.request,
+                    'O serviço de informações de raça está fora do ar agora. '
+                    'O pet foi salvo só com os dados que você preencheu.',
+                )
+            elif resultado == Enriquecimento.NAO_ENCONTRADA:
+                messages.info(self.request, f'Não encontramos informações de temperamento para "{pet.raca}".')
+        return super().form_valid(form)
 
 
 class PetListView(ListView):
@@ -60,7 +89,7 @@ class PetDetailView(DetailView):
         return context
 
 
-class PetCreateView(OngRequiredMixin, CreateView):
+class PetCreateView(OngRequiredMixin, EnriquecerPetMixin, CreateView):
     form_class = PetForm
     template_name = 'pets/pet_form.html'
 
@@ -75,7 +104,7 @@ class PetCreateView(OngRequiredMixin, CreateView):
         return super().form_valid(form)
 
 
-class PetUpdateView(OngRequiredMixin, UpdateView):
+class PetUpdateView(OngRequiredMixin, EnriquecerPetMixin, UpdateView):
     form_class = PetForm
     template_name = 'pets/pet_form.html'
 

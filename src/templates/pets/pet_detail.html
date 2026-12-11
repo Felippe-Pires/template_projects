@@ -31,6 +31,10 @@
       <h1 class="display-6 mb-1">{{ pet.nome }}</h1>
       <p class="lead mb-4">{{ pet.get_especie_display }} · {{ pet.raca }} · {{ pet.idade_formatada }}</p>
 
+      {% if pet.temperamento %}
+        <p class="mb-3"><i class="bi bi-stars texto-destaque" aria-hidden="true"></i> <strong>Temperamento:</strong> {{ pet.temperamento }}</p>
+      {% endif %}
+
       <ul class="list-unstyled row row-cols-2 g-2 mb-4">
         <li class="col"><i class="bi bi-rulers texto-destaque" aria-hidden="true"></i> Porte {{ pet.get_porte_display|lower }}</li>
         <li class="col"><i class="bi bi-geo-alt texto-destaque" aria-hidden="true"></i> {{ pet.ong.localizacao }}</li>

@@ -9,6 +9,7 @@ class PetAdmin(admin.ModelAdmin):
     list_filter = ('especie', 'porte', 'status', 'ativo', 'vacina_em_dia', 'castrado')
     search_fields = ('nome', 'raca', 'ong__nome', 'ong__cidade')
     list_select_related = ('ong',)
+    readonly_fields = ('temperamento',)
     date_hierarchy = 'criado_em'
     actions = ['inativar_pets']
 

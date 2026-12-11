@@ -16,6 +16,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from adocoes.models import SolicitacaoAdocao
+from pataamiga.integracoes import TEMPERAMENTO_SRD
 from pets.models import Pet
 from usuarios.models import Usuario
 
@@ -172,6 +173,7 @@ class Command(BaseCommand):
                 nome=nome, especie=especie, raca=raca, idade_meses=idade, porte=porte,
                 vacina_em_dia=vacina, castrado=castrado, descricao=descricao,
                 ong=usuarios[email_ong], ativo=ativo,
+                temperamento=TEMPERAMENTO_SRD if raca == 'SRD' else '',
             )
             # auto_now_add ignora o valor no create, então ajustamos a data depois
             Pet.objects.filter(pk=pet.pk).update(criado_em=agora - timedelta(days=dias))

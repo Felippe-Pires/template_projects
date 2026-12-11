@@ -7,7 +7,7 @@
 <br clear="left">
 
 [![Status](https://img.shields.io/badge/status-em_desenvolvimento-yellow)]()
-[![Versão](https://img.shields.io/badge/versão-0.3.0-blue)]()
+[![Versão](https://img.shields.io/badge/versão-0.4.0-blue)]()
 [![Licença](https://img.shields.io/badge/licença-acadêmica-lightgrey)]()
 
 **Instituição:** Centro de Ensino Universitário de Brasília
@@ -20,7 +20,7 @@
 
 **Professor(a):** Felippe Pires Ferreira
 
-**Status do projeto:** Em desenvolvimento (Fase 2 – Etapa 2 concluída)
+**Status do projeto:** Em desenvolvimento (Fase 2 – Etapa 3: API REST, APIs externas e deploy no Render)
 
 ---
 
@@ -80,8 +80,9 @@ O **Pata Amiga** é uma plataforma web centralizada que conecta abrigos a famíl
 | Busca de pets | Filtros combinados por nome/raça, espécie, porte, idade, vacinação, castração, situação e cidade/UF, com paginação | Implementada |
 | Relatório consolidado | Indicadores, filtros por período/status/espécie, exportação CSV e versão para impressão | Implementada |
 | Interface | Templates responsivos com Bootstrap 5 e páginas de erro 403/404/500 personalizadas | Implementada |
-| APIs externas | ViaCEP no cadastro e TheDog/TheCatAPI para informações da raça (sem consulta para SRD) | Planejada |
-| API REST PataAmiga | Endpoints em `/api/v1/` com JWT e documentação Swagger | Planejada |
+| APIs externas | ViaCEP no cadastro (preenche o endereço) e TheDog/TheCatAPI para o temperamento da raça (sem consulta para SRD; se a API cair, o cadastro continua) | Implementada |
+| API REST PataAmiga | Endpoints em `/api/v1/` com JWT e documentação Swagger em `/api/v1/docs/` | Implementada |
+| Deploy | Render (gunicorn + PostgreSQL + WhiteNoise) com `build.sh` e `render.yaml` | Implementada |
 
 ### Requisitos não funcionais
 
@@ -152,17 +153,33 @@ Junto com isso, o modelo de dados foi reestruturado (`abrigo`/`animal`/`pedido_a
 
 Cada tela verifica o perfil do usuário (Adotante ou ONG) com os mixins de `src/usuarios/mixins.py`, e cada ONG só enxerga e altera os próprios pets e pedidos. A matriz de permissões e os cuidados de segurança estão em [`docs/arquitetura/controle-de-acesso.md`](docs/arquitetura/controle-de-acesso.md).
 
-### Endpoints principais (quando houver API)
+### Endpoints principais (API REST em `/api/v1/`)
 
-| Método | Rota | Descrição |
-| --- | --- | --- |
-| `POST` | `/api/[recurso]` | [Ex.: criar um registro] |
-| `GET` | `/api/[recurso]` | [Ex.: listar registros] |
-| `GET` | `/api/[recurso]/{id}` | [Ex.: obter um registro] |
-| `PUT` | `/api/[recurso]/{id}` | [Ex.: atualizar um registro] |
-| `DELETE` | `/api/[recurso]/{id}` | [Ex.: remover um registro] |
+| Método | Rota | Acesso | Descrição |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/auth/token/` | Público | Login por e-mail e senha; devolve `access` e `refresh` (JWT) |
+| `POST` | `/api/v1/auth/token/refresh/` | Público | Renova o token de acesso |
+| `GET` | `/api/v1/animais/` | Público | Lista animais (filtros `especie`, `porte`, `cidade`, `uf`, `disponivel`, `search`, `ordering`, `page`) |
+| `GET` | `/api/v1/animais/{id}/` | Público | Detalha um animal |
+| `POST` | `/api/v1/pedidos-adocao/` | Adotante (JWT) | Envia um pedido de adoção |
+| `GET` | `/api/v1/pedidos-adocao/` | JWT | Adotante: pedidos enviados. ONG: pedidos recebidos |
+| `GET` | `/api/v1/docs/` | Público | Swagger UI (o schema OpenAPI está em `/api/v1/schema/`) |
 
-Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
+Exemplo rápido:
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/animais/?especie=cao&porte=grande"
+
+TOKEN=$(curl -s -X POST http://127.0.0.1:8000/api/v1/auth/token/ \
+  -H "Content-Type: application/json" \
+  -d '{"email":"ana@example.com","password":"pataamiga123"}' | python -c "import sys,json;print(json.load(sys.stdin)['access'])")
+
+curl -X POST http://127.0.0.1:8000/api/v1/pedidos-adocao/ \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"animal_id": 1, "mensagem": "Gostaria de conhecer o animal."}'
+```
+
+Contrato detalhado e diferenças em relação à versão inicial: [`docs/api/contrato-api.md`](docs/api/contrato-api.md).
 
 ---
 ## 6. Organização dos diretórios e documentação
@@ -183,8 +200,10 @@ Toda a documentação técnica está organizada dentro da pasta [`docs/`](docs/)
 ├── README.md
 ├── .env.example                  # Modelo das variáveis de ambiente (sem segredos)
 ├── requirements.txt              # Dependências com versão fixada
+├── build.sh                      # Build do Render (pip, collectstatic, migrate)
+├── render.yaml                   # Blueprint do Render (site + PostgreSQL)
 ├── docs/
-│   ├── api/                      # Contrato da API e coleção Insomnia/Postman (Etapa 3)
+│   ├── api/                      # Contrato da API REST e do plano de integração externa
 │   ├── arquitetura/              # Arquitetura, registro Fase 1 → Fase 2 e controle de acesso
 │   ├── banco-de-dados/           # Dicionário de dados (3FN)
 │   ├── casos-de-uso/             # Diagrama UML e especificação dos casos de uso
@@ -200,6 +219,7 @@ Toda a documentação técnica está organizada dentro da pasta [`docs/`](docs/)
     ├── usuarios/                 # Usuário customizado, cadastro/login/perfil e mixins de permissão
     ├── pets/                     # Model Pet, busca, CRUD e comando popular_dados
     ├── adocoes/                  # Solicitações, aprovação/recusa e relatório (CSV)
+    ├── api/                      # API REST (DRF): serializers, viewsets, filtros, JWT e Swagger
     ├── templates/                # base.html, includes/, telas por app e páginas 403/404/500
     └── static/                   # CSS da identidade visual, JS e imagens (logo, ilustração, foto padrão)
 ```
@@ -284,11 +304,38 @@ Para recriar os dados do zero: `python manage.py popular_dados --limpar`.
 
 > As contas de teste **não** têm acesso ao `/admin`. Para isso, crie um superusuário com `createsuperuser` (e não publique a senha dele).
 
-### Implantação (quando houver)
+### Implantação (Render)
 
-- **Ambiente:** Ex.: Render, Railway, Vercel, servidor da instituição
-- **URL de produção:** [https://...]
-- **Observações:** Ex.: é necessário configurar as variáveis de ambiente no painel do provedor
+- **Ambiente:** Render (Web Service Python + PostgreSQL)
+- **URL de produção:** `https://<nome-do-servico>.onrender.com`
+- **Observações:** o Django fica em `src/`, então o comando de start **não** pode ser o padrão do Render (`gunicorn app:app`, que gera `ModuleNotFoundError: No module named 'app'`).
+
+**Opção A — serviço já criado** (Render → seu serviço → *Settings*):
+
+| Campo | Valor |
+| --- | --- |
+| Build Command | `bash build.sh` |
+| Start Command | `gunicorn --chdir src pataamiga.wsgi:application --bind 0.0.0.0:$PORT` |
+| Health Check Path | `/` |
+
+Depois crie um banco em *New → PostgreSQL* e, em *Environment*, cadastre:
+
+| Variável | Valor |
+| --- | --- |
+| `SECRET_KEY` | chave gerada (`python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"`) |
+| `DEBUG` | `False` |
+| `DATABASE_URL` | *Internal Database URL* do PostgreSQL criado |
+| `SERVE_MEDIA` | `True` (fotos enviadas; ver limitação abaixo) |
+| `THEDOGAPI_KEY` / `THECATAPI_KEY` | chaves gratuitas de thedogapi.com / thecatapi.com |
+| `POPULAR_DADOS` | `true` na primeira vez (carrega as contas e pets de demonstração) |
+| `SENHA_DEMO` | senha das contas de demonstração (use uma diferente da local) |
+| `DJANGO_SUPERUSER_EMAIL` / `DJANGO_SUPERUSER_PASSWORD` | cria o acesso ao `/admin` (o plano free não tem Shell) |
+
+`ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS` **não** precisam ser preenchidos: o `settings.py` usa o `RENDER_EXTERNAL_HOSTNAME` que o próprio Render injeta.
+
+**Opção B — Blueprint:** *New → Blueprint* e escolha o repositório; o [`render.yaml`](render.yaml) cria o site e o banco já configurados e pede só os valores secretos.
+
+**Limitações do plano gratuito:** o disco é efêmero (fotos enviadas somem a cada deploy/reinício; para persistir use um storage externo como Cloudinary ou S3), o serviço "dorme" após minutos sem acesso e o PostgreSQL free expira após 30 dias.
 
 ---
 
@@ -303,8 +350,11 @@ Para recriar os dados do zero: `python manage.py popular_dados --limpar`.
 | `DATABASE_URL` | Não | Conexão com o PostgreSQL. Vazio = SQLite local | `postgresql://user:senha@host:5432/pataamiga` |
 | `SECURE_SSL_REDIRECT` | Não | Redireciona HTTP → HTTPS quando `DEBUG=False` | `True` |
 | `SECURE_HSTS_SECONDS` | Não | Tempo do header HSTS em produção | `3600` |
-| `THEDOGAPI_KEY` | Não | Chave da TheDogAPI (Etapa 3) | `[sua chave]` |
-| `THECATAPI_KEY` | Não | Chave da TheCatAPI (Etapa 3) | `[sua chave]` |
+| `THEDOGAPI_KEY` | Não | Chave da TheDogAPI (sem ela a API responde com limite menor) | `[sua chave]` |
+| `THECATAPI_KEY` | Não | Chave da TheCatAPI | `[sua chave]` |
+| `SERVE_MEDIA` | Não | Faz o Django servir as fotos enviadas com `DEBUG=False` (Render sem storage externo) | `True` |
+| `POPULAR_DADOS` | Não | `true` no build do Render roda o `popular_dados` | `true` |
+| `DJANGO_SUPERUSER_EMAIL` / `DJANGO_SUPERUSER_PASSWORD` | Não | Cria o superusuário no build do Render | `[defina]` |
 | `EXTERNAL_API_TIMEOUT` | Não | Timeout (s) das chamadas às APIs externas | `5` |
 | `SENHA_DEMO` | Não | Senha das contas criadas pelo `popular_dados` | `[defina uma]` |
 
@@ -385,6 +435,7 @@ Mensagens curtas, diretas e no imperativo:
 
 | Versão | Data | Descrição |
 | --- | --- | --- |
+| `0.4.0` | 2026-12-11 | Fase 2 – Etapa 3: API REST em `/api/v1/` (animais, pedidos de adoção, JWT, Swagger), integração com ViaCEP e TheDog/TheCatAPI (temperamento da raça), correção do deploy no Render (`build.sh`, `render.yaml`, start command) e testes automatizados |
 | `0.3.0` | 2026-12-03 | Fase 2 – Etapa 2: cadastro/login com perfis (RBAC), CRUD de pets, fluxo de solicitações, busca com filtros e paginação, relatório com CSV e impressão, templates responsivos e páginas de erro |
 | `0.2.0` | 2026-12-02 | Fase 2 – Etapa 1: projeto Django em `src/`, models em 3FN, configuração por `.env`, dados de demonstração e registro de alteração arquitetural |
 | `0.1.0` | 2026-10-07 | Conclusão da Fase 1: Especificação de casos de uso, planejamento do backlog, arquitetura e protótipos de telas |
@@ -398,14 +449,15 @@ Mensagens curtas, diretas e no imperativo:
 
 - Módulo veterinário (UC09 e UC10) fora do escopo da Fase 2
 - A busca por cidade diferencia acentos ("brasilia" não acha "Brasília")
-- As fotos enviadas ficam no disco do servidor; no Render esse disco é apagado a cada deploy (avaliar na Etapa 4)
+- As fotos enviadas ficam no disco do servidor; no Render esse disco é apagado a cada deploy (use `SERVE_MEDIA=True` para exibi-las enquanto durarem e um storage externo para persistir)
 
 ### Roadmap
 
 - [x] Setup inicial do ambiente Django (SQLite local / PostgreSQL via `DATABASE_URL`)
 - [x] Criação e migração dos modelos (`Usuario`, `Pet`, `SolicitacaoAdocao`)
 - [x] Autenticação, CRUD, busca e relatório (Etapa 2)
-- [ ] ViaCEP, TheDog/TheCatAPI e API REST com Swagger (Etapa 3)
+- [x] ViaCEP, TheDog/TheCatAPI e API REST com Swagger (Etapa 3)
+- [x] Deploy no Render (`build.sh`, `render.yaml`)
 - [ ] Testes automatizados e deploy com HTTPS (Etapa 4)
 - [ ] Análise SAST/DAST e apresentação (Etapa 5)
 

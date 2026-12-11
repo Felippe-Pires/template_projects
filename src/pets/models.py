@@ -42,6 +42,8 @@ class Pet(models.Model):
     vacina_em_dia = models.BooleanField('vacinação em dia', default=False)
     castrado = models.BooleanField(default=False)
     descricao = models.TextField('descrição', blank=True)
+    # Preenchido automaticamente via TheDogAPI/TheCatAPI (ou etiqueta própria para SRD)
+    temperamento = models.CharField(max_length=255, blank=True, editable=False)
     foto = models.ImageField(upload_to='pets/%Y/%m/', blank=True)
     status = models.CharField(max_length=11, choices=Status.choices, default=Status.DISPONIVEL)
     # Exclusão lógica: pet inativo some do site, mas o histórico de adoções continua no banco

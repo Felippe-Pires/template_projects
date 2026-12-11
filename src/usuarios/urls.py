@@ -19,6 +19,7 @@ urlpatterns = [
     ),
     # No Django 5 o logout só aceita POST (o botão "Sair" do menu é um formulário)
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('cep/<str:cep>/', views.consultar_cep, name='cep'),
     path('perfil/', views.PerfilView.as_view(), name='perfil'),
     path('senha/', views.AlterarSenhaView.as_view(), name='alterar_senha'),
 ]

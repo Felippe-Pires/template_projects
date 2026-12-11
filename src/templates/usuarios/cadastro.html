@@ -11,7 +11,7 @@
           <h1 class="h3 mb-1">Criar conta</h1>
           <p class="text-body-secondary mb-4">Campos com <span class="text-danger">*</span> são obrigatórios.</p>
 
-          <form method="post" novalidate>
+          <form method="post" novalidate data-cep-url="{% url 'usuarios:cep' '00000000' %}">
             {% csrf_token %}
             {% include 'includes/form_erros.html' %}
 

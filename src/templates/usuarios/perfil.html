@@ -26,7 +26,7 @@
     <div class="col-lg-8 order-lg-1">
       <div class="card shadow-sm">
         <div class="card-body p-4">
-          <form method="post" novalidate>
+          <form method="post" novalidate data-cep-url="{% url 'usuarios:cep' '00000000' %}">
             {% csrf_token %}
             {% include 'includes/form_erros.html' %}
             <div class="row">

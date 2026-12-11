@@ -27,6 +27,12 @@ DEBUG = config('DEBUG', default=False, cast=bool)
 ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='127.0.0.1,localhost', cast=Csv())
 CSRF_TRUSTED_ORIGINS = config('CSRF_TRUSTED_ORIGINS', default='', cast=Csv())
 
+# O Render injeta o domínio do serviço em RENDER_EXTERNAL_HOSTNAME: já libera host e CSRF sozinho
+RENDER_EXTERNAL_HOSTNAME = config('RENDER_EXTERNAL_HOSTNAME', default='')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
 if not DEBUG and SECRET_KEY.startswith('troque'):
     raise ImproperlyConfigured('Defina uma SECRET_KEY de verdade antes de subir com DEBUG=False.')
 
@@ -49,6 +55,7 @@ INSTALLED_APPS = [
     'usuarios',
     'pets',
     'adocoes',
+    'api',
 ]
 
 MIDDLEWARE = [
@@ -140,6 +147,10 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+# O Django só serve as fotos enviadas em desenvolvimento. Em hospedagem sem storage
+# externo (Render free) ligue SERVE_MEDIA=True; atenção: o disco do Render free é
+# apagado a cada deploy/reinício, então as fotos enviadas somem junto.
+SERVE_MEDIA = config('SERVE_MEDIA', default=DEBUG, cast=bool)
 
 STORAGES = {
     'default': {
@@ -188,6 +199,12 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 10,
     'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Limites por IP (anônimo) e por usuário, contra abuso da API pública
+    'DEFAULT_THROTTLE_CLASSES': [
+        'rest_framework.throttling.AnonRateThrottle',
+        'rest_framework.throttling.UserRateThrottle',
+    ],
+    'DEFAULT_THROTTLE_RATES': {'anon': '60/min', 'user': '120/min'},
 }
 
 SIMPLE_JWT = {
@@ -201,6 +218,7 @@ SPECTACULAR_SETTINGS = {
     'DESCRIPTION': 'API REST da plataforma PataAmiga de adoção responsável de animais.',
     'VERSION': '1.0.0',
     'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
 }
 
 
