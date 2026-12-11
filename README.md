@@ -1,9 +1,14 @@
-# [Pata Amiga]
+<img src="src/static/img/logo.svg" alt="Logo do PataAmiga" width="72" align="left">
 
+# PataAmiga
 
-[![Status](https://img.shields.io/badge/status-[em_desenvolvimento]-yellow)]()
-[![Versão](https://img.shields.io/badge/versão-[0.1.0]-blue)]()
-[![Licença](https://img.shields.io/badge/licença-[acadêmica]-lightgrey)]()
+*Plataforma de gestão e intermediação de adoção animal*
+
+<br clear="left">
+
+[![Status](https://img.shields.io/badge/status-em_desenvolvimento-yellow)]()
+[![Versão](https://img.shields.io/badge/versão-0.3.0-blue)]()
+[![Licença](https://img.shields.io/badge/licença-acadêmica-lightgrey)]()
 
 **Instituição:** Centro de Ensino Universitário de Brasília
 
@@ -15,7 +20,7 @@
 
 **Professor(a):** Felippe Pires Ferreira
 
-**Status do projeto:** Em desenvolvimento]
+**Status do projeto:** Em desenvolvimento (Fase 2 – Etapa 2 concluída)
 
 ---
 
@@ -67,12 +72,16 @@ O **Pata Amiga** é uma plataforma web centralizada que conecta abrigos a famíl
 
 | Funcionalidade | Descrição | Status |
 | --- | --- | --- |
-| Autenticação e Perfis | Login seguro e gestão do perfil do Abrigo | Planejada (Fase 2) |
-| Cadastro de Animais (CRUD) | Criação e gestão de perfis de animais disponíveis | Planejada (Fase 2) |
-| Busca Pública de Animais | Filtros por espécie, porte, idade e localização | Planejada (Fase 2) |
-| Relatórios de Gestão | Exportação em PDF do histórico e animais aguardando adoção | Planejada (Fase 2) |
-| Integração The Dog/Cat API | Autopreenchimento de características de raça e tratamento para SRD | Planejada (Fase 2) |
-| API REST Pata Amiga | Disponibilização de dados públicos via endpoints em JSON | Planejada (Fase 2) |
+| Modelagem de dados | Models `Usuario`, `Pet` e `SolicitacaoAdocao` (3FN) com migrations e regras de aprovação | Implementada |
+| Dados de demonstração | Comando `popular_dados` com contas de teste, 15 pets e solicitações | Implementada |
+| Autenticação e perfis (RBAC) | Cadastro, login, perfil, troca de senha e acesso separado para Adotante e ONG | Implementada |
+| Cadastro de pets (CRUD) | Criação, edição, exclusão lógica (inativar/reativar) e listagem de pets com foto | Implementada |
+| Solicitações de adoção | Envio, acompanhamento, cancelamento, aprovação e recusa de pedidos | Implementada |
+| Busca de pets | Filtros combinados por nome/raça, espécie, porte, idade, vacinação, castração, situação e cidade/UF, com paginação | Implementada |
+| Relatório consolidado | Indicadores, filtros por período/status/espécie, exportação CSV e versão para impressão | Implementada |
+| Interface | Templates responsivos com Bootstrap 5 e páginas de erro 403/404/500 personalizadas | Implementada |
+| APIs externas | ViaCEP no cadastro e TheDog/TheCatAPI para informações da raça (sem consulta para SRD) | Planejada |
+| API REST PataAmiga | Endpoints em `/api/v1/` com JWT e documentação Swagger | Planejada |
 
 ### Requisitos não funcionais
 
@@ -84,12 +93,20 @@ O **Pata Amiga** é uma plataforma web centralizada que conecta abrigos a famíl
 
 ## 3. Demonstração
 
-![Tela principal](images/[screenshot-principal].png)
+Os prints das telas entram junto com o deploy (Etapa 4). Enquanto isso, rode o projeto localmente e entre com as [contas de teste](#contas-de-teste-criadas-pelo-popular_dados).
 
-| Tela | Descrição |
-| --- | --- |
-| [Login] | [Acesso ao sistema com e-mail e senha] |
-| [Painel] | [Visão geral das reservas do dia] |
+| Tela | Rota | Quem usa |
+| --- | --- | --- |
+| Página inicial | `/` | Todos |
+| Busca de pets (filtros + paginação) | `/pets/` | Todos |
+| Detalhe do pet | `/pets/<id>/` | Todos |
+| Cadastro e login | `/contas/cadastro/`, `/contas/login/` | Visitante |
+| Solicitar adoção / Minhas solicitações | `/adocoes/solicitar/<id>/`, `/adocoes/minhas/` | Adotante |
+| Meus pets / Cadastrar e editar pet | `/pets/meus/`, `/pets/novo/` | ONG |
+| Solicitações recebidas (aprovar/recusar) | `/adocoes/recebidas/` | ONG |
+| Relatório (CSV e impressão) | `/adocoes/relatorio/` | ONG |
+
+A matriz completa de permissões está em [`docs/arquitetura/controle-de-acesso.md`](docs/arquitetura/controle-de-acesso.md).
 
 **Vídeo / protótipo:** [URL do YouTube, Loom ou Figma]
 
@@ -101,11 +118,13 @@ O **Pata Amiga** é uma plataforma web centralizada que conecta abrigos a famíl
 | Camada | Tecnologia | Versão |
 | --- | --- | --- |
 | Linguagem | Python | 3.12+ |
-| Backend e Frontend | Django (Arquitetura MVT) | 5.x |
-| API Própria | Django REST Framework (DRF) | 3.x |
-| Banco de dados | PostgreSQL / SQLite (Local) | - |
-| Estilização | HTML5, CSS3, Bootstrap/Tailwind | - |
-| Análise de Segurança | Bandit (SAST) / OWASP ZAP (DAST) | - |
+| Backend e Frontend | Django (Arquitetura MVT) | 5.2 LTS |
+| API Própria | Django REST Framework + SimpleJWT + drf-spectacular | 3.18 |
+| Banco de dados | SQLite (local) / PostgreSQL (produção) | - |
+| Configuração | python-decouple + dj-database-url (`.env`) | - |
+| Estilização | HTML5, CSS3, Bootstrap 5 + Bootstrap Icons, fonte Nunito (Google Fonts) | 5.3 |
+| Servidor / estáticos | Gunicorn + WhiteNoise | - |
+| Análise de Segurança | Bandit e pip-audit (SAST) / OWASP ZAP (DAST) | - |
 | Outras ferramentas | Git, GitHub, Draw.io (Diagramas), Figma (Protótipos) | - |
 
 ---
@@ -123,6 +142,16 @@ O **Pata Amiga** é uma plataforma web centralizada que conecta abrigos a famíl
 - Integração da "The Dog/Cat API" no momento do cadastro do animal, utilizando lógica condicional para animais "Sem Raça Definida" (SRD), o que poupa requisições desnecessárias.
 - Implementação de API REST própria para expor a lista pública de animais disponíveis para adoção, favorecendo parcerias externas futuras.
 
+### Registro de Alteração Arquitetural (Fase 1 → Fase 2)
+
+No começo do planejamento o grupo chegou a cogitar Node.js + Express no back-end. Na Fase 2 consolidamos tudo em **Python + Django + Django REST Framework**, que é o que a disciplina pede e o que mais rende para a entrega: ORM com migrations (o mesmo código roda em SQLite e PostgreSQL), Django Admin pronto, autenticação nativa com hash de senha e CSRF, e a API REST com Swagger saindo do mesmo projeto.
+
+Junto com isso, o modelo de dados foi reestruturado (`abrigo`/`animal`/`pedido_adocao` → `Usuario`/`Pet`/`SolicitacaoAdocao`), o ator Veterinário ficou fora desta fase e o ViaCEP entrou como API externa principal. Detalhes e justificativas em [`docs/arquitetura/registro-alteracao-fase1-fase2.md`](docs/arquitetura/registro-alteracao-fase1-fase2.md).
+
+### Controle de acesso
+
+Cada tela verifica o perfil do usuário (Adotante ou ONG) com os mixins de `src/usuarios/mixins.py`, e cada ONG só enxerga e altera os próprios pets e pedidos. A matriz de permissões e os cuidados de segurança estão em [`docs/arquitetura/controle-de-acesso.md`](docs/arquitetura/controle-de-acesso.md).
+
 ### Endpoints principais (quando houver API)
 
 | Método | Rota | Descrição |
@@ -138,39 +167,51 @@ Documentação completa da API: [link para Swagger, Postman ou `docs/api.md`]
 ---
 ## 6. Organização dos diretórios e documentação
 
-Toda a documentação técnica da Fase 1 está organizada dentro da pasta [`docs/`](docs/):
+Toda a documentação técnica está organizada dentro da pasta [`docs/`](docs/):
 
 - 📄 **Visão do Projeto:** [`docs/visao/`](docs/visao/)
 - 🎯 **Casos de Uso:** [`docs/casos-de-uso/`](docs/casos-de-uso/) *(Contém os diagramas UML `.vsdx`/`.pdf` e a [Especificação Textual](docs/casos-de-uso/especificacao-casos-de-uso.md))*
-- 🏗️ **Arquitetura do Sistema:** [`docs/arquitetura/`](docs/arquitetura/)
-- 🗄️ **Modelo de Dados (ER):** [`docs/banco-de-dados/`](docs/banco-de-dados/)
+- 🏗️ **Arquitetura do Sistema:** [`docs/arquitetura/`](docs/arquitetura/) *(inclui o [Registro de Alteração Fase 1 → Fase 2](docs/arquitetura/registro-alteracao-fase1-fase2.md) e o [Controle de acesso](docs/arquitetura/controle-de-acesso.md))*
+- 🗄️ **Modelo de Dados:** [`docs/banco-de-dados/`](docs/banco-de-dados/) e **DER:** [`docs/diagramas/`](docs/diagramas/der-fase2.md)
 - 🔌 **Contrato de API:** [`docs/api/`](docs/api/)
+- 🔒 **Segurança (SAST/DAST):** [`docs/seguranca/`](docs/seguranca/)
 - 🎨 **Protótipos e Identidade Visual:** [`docs/prototipos/`](docs/prototipos/)
 - 📅 **Planejamento e Backlog:** [`docs/planejamento/`](docs/planejamento/)
 
 ```text
 .
-├── README.md                 # Documentação principal do repositório
-├── .env.example              # Modelo de variáveis de ambiente
-├── docs/                     # Artefatos e documentação técnica da Fase 1
-│   ├── api/                  # Contrato inicial da API e integrações
-│   ├── arquitetura/          # Diagrama UML de arquitetura
-│   ├── banco-de-dados/       # Modelo de dados (ER) e dicionário
-│   ├── casos-de-uso/         # Diagrama UML e especificações de casos de uso
-│   ├── planejamento/         # Backlog e cronograma da Fase 2
-│   ├── prototipos/           # Identidade visual e protótipos Figma
-│   └── visao/                # Documento de Visão do Projeto
-├── images/                   # Imagens da documentação
-└── src/                      # Código-fonte da aplicação (Django)
+├── README.md
+├── .env.example                  # Modelo das variáveis de ambiente (sem segredos)
+├── requirements.txt              # Dependências com versão fixada
+├── docs/
+│   ├── api/                      # Contrato da API e coleção Insomnia/Postman (Etapa 3)
+│   ├── arquitetura/              # Arquitetura, registro Fase 1 → Fase 2 e controle de acesso
+│   ├── banco-de-dados/           # Dicionário de dados (3FN)
+│   ├── casos-de-uso/             # Diagrama UML e especificação dos casos de uso
+│   ├── diagramas/                # DER da Fase 2 (Mermaid)
+│   ├── planejamento/             # Backlog por etapa
+│   ├── prototipos/               # Identidade visual e protótipos
+│   ├── seguranca/                # Relatórios Bandit, pip-audit e OWASP ZAP (Etapa 5)
+│   └── visao/                    # Documento de Visão
+├── images/                       # Imagens da documentação
+└── src/                          # Código-fonte (projeto Django)
+    ├── manage.py
+    ├── pataamiga/                # settings.py, urls.py, página inicial e mixin de formulários
+    ├── usuarios/                 # Usuário customizado, cadastro/login/perfil e mixins de permissão
+    ├── pets/                     # Model Pet, busca, CRUD e comando popular_dados
+    ├── adocoes/                  # Solicitações, aprovação/recusa e relatório (CSV)
+    ├── templates/                # base.html, includes/, telas por app e páginas 403/404/500
+    └── static/                   # CSS da identidade visual, JS e imagens (logo, ilustração, foto padrão)
 ```
 
 | Diretório / arquivo | Função |
 | --- | --- |
 | `README.md` | Apresentação do projeto, objetivos, tecnologias e instruções de uso |
 | `.env.example` | Modelo de variáveis de ambiente sem credenciais reais |
-| `docs/` | Artefatos técnicos, casos de uso, planejamento e protótipos da Fase 1 |
+| `requirements.txt` | Dependências Python com versões fixadas |
+| `docs/` | Artefatos técnicos, casos de uso, modelagem, planejamento e segurança |
 | `images/` | Imagens e ativos gráficos da documentação |
-| `src/` | Código-fonte da aplicação (Django / Back-end e Front-end) |
+| `src/` | Código-fonte da aplicação Django (back-end, templates e API) |
 
 ## 7. Participantes
 
@@ -191,32 +232,58 @@ Toda a documentação técnica da Fase 1 está organizada dentro da pasta [`docs
 
 - Git
 - Python 3.12+
-- PostgreSQL
+- PostgreSQL *(opcional: sem `DATABASE_URL` o projeto usa SQLite local)*
 
 ### Instalação e execução
 
 ```bash
 # 1. Clonar o repositório
-git clone [https://github.com/vncscmb/PataAmiga.git](https://github.com/vncscmb/PataAmiga.git)
+git clone https://github.com/vncscmb/PataAmiga.git
 cd PataAmiga
 
 # 2. Criar e ativar o ambiente virtual
 python -m venv venv
-# No Windows (Git Bash):
-source venv/Scripts/activate
+source venv/Scripts/activate      # Windows (Git Bash)
+# .\venv\Scripts\Activate.ps1     # Windows (PowerShell)
+# source venv/bin/activate        # Linux/macOS
 
 # 3. Instalar dependências
 pip install -r requirements.txt
 
 # 4. Configurar variáveis de ambiente
 cp .env.example .env
+# gere uma SECRET_KEY e cole no .env:
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 
-# 5. Executar as migrações da base de dados
+# 5. Criar o banco e carregar os dados de demonstração
+cd src
 python manage.py migrate
+python manage.py popular_dados
 
-# 6. Executar a aplicação
+# 6. (opcional) criar um superusuário para o Django Admin
+python manage.py createsuperuser
+
+# 7. Executar a aplicação
 python manage.py runserver
 ```
+
+**Acesso local:** http://127.0.0.1:8000/ (site) e http://127.0.0.1:8000/admin/ (Django Admin)
+
+### Contas de teste (criadas pelo `popular_dados`)
+
+Todas usam a senha definida em `SENHA_DEMO` no `.env` (padrão local: `pataamiga123`).
+
+| Perfil | E-mail | Observação |
+| --- | --- | --- |
+| ONG | `ong@example.com` | ONG Patas do Bem – Brasília/DF (10 pets) |
+| ONG | `amigofiel@example.com` | Abrigo Amigo Fiel – Goiânia/GO (5 pets) |
+| Adotante | `ana@example.com` | Tem pedido aprovado, recusado e pendentes |
+| Adotante | `bruno@example.com` | Concorre com a Ana pelo Thor (teste de aprovação) |
+
+Para recriar os dados do zero: `python manage.py popular_dados --limpar`.
+
+> As contas de teste **não** têm acesso ao `/admin`. Para isso, crie um superusuário com `createsuperuser` (e não publique a senha dele).
+
 ### Implantação (quando houver)
 
 - **Ambiente:** Ex.: Render, Railway, Vercel, servidor da instituição
@@ -229,17 +296,25 @@ python manage.py runserver
 
 | Variável | Obrigatória | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `DEBUG` | Sim | Modo de depuração do Django | `True` |
-| `SECRET_KEY` | Sim | Chave de segurança do Django | `sua-chave-secreta-local` |
-| `DATABASE_URL` | Sim | String de conexão com o banco de dados | `postgresql://user:senha@localhost:5432/pataamiga_db` |
+| `SECRET_KEY` | Sim | Chave de segurança do Django (gerar uma por ambiente) | `[gerar localmente]` |
+| `DEBUG` | Sim | Modo de depuração. **Sempre `False` em produção** | `True` |
+| `ALLOWED_HOSTS` | Sim | Domínios aceitos, separados por vírgula | `127.0.0.1,localhost` |
+| `CSRF_TRUSTED_ORIGINS` | Em produção | Origens HTTPS confiáveis para formulários | `https://pataamiga.onrender.com` |
+| `DATABASE_URL` | Não | Conexão com o PostgreSQL. Vazio = SQLite local | `postgresql://user:senha@host:5432/pataamiga` |
+| `SECURE_SSL_REDIRECT` | Não | Redireciona HTTP → HTTPS quando `DEBUG=False` | `True` |
+| `SECURE_HSTS_SECONDS` | Não | Tempo do header HSTS em produção | `3600` |
+| `THEDOGAPI_KEY` | Não | Chave da TheDogAPI (Etapa 3) | `[sua chave]` |
+| `THECATAPI_KEY` | Não | Chave da TheCatAPI (Etapa 3) | `[sua chave]` |
+| `EXTERNAL_API_TIMEOUT` | Não | Timeout (s) das chamadas às APIs externas | `5` |
+| `SENHA_DEMO` | Não | Senha das contas criadas pelo `popular_dados` | `[defina uma]` |
 
-Credenciais reais devem ficar apenas no arquivo `.env` (não versionado).
+Credenciais reais devem ficar apenas no arquivo `.env` (não versionado). O modelo completo está em [`.env.example`](.env.example).
 
 ---
 
 ## 10. Testes
 
-Para executar a suíte de testes automatizados do Django, utilize o comando abaixo na raiz do projeto:
+Para executar a suíte de testes automatizados do Django, utilize o comando abaixo dentro da pasta `src/`:
 
 ```bash
 python manage.py test
@@ -270,8 +345,8 @@ Este repositório segue a política de uso de IA da disciplina (semáforo pedag�
 - ### Declaração de uso
 
 - **Houve uso de IA neste projeto?** Sim
-- **Ferramentas utilizadas:** Google Gemini e ChatGPT
-- **Finalidade:** Esclarecimento de dúvidas sobre comandos Git, estruturação do README e auxílio na organização de ficheiros no terminal
+- **Ferramentas utilizadas:** Google Gemini, ChatGPT e Claude (Anthropic)
+- **Finalidade:** Fase 1: dúvidas sobre comandos Git, estruturação do README e organização de arquivos no terminal. Fase 2: apoio como "par de programação" na estrutura do projeto Django, models, views, templates, configuração e documentação técnica, com revisão e testes feitos pelo grupo
 - **O que NÃO foi delegado à IA:** A definição do tema do projeto, o desenho do diagrama de casos de uso e a tomada de decisões de arquitetura
 
 ---
@@ -310,23 +385,30 @@ Mensagens curtas, diretas e no imperativo:
 
 | Versão | Data | Descrição |
 | --- | --- | --- |
-| `0.1.0` | 2026-10-07 | Conclusão da Fase 1: Especificação de casos de uso, planeamento do backlog, arquitetura e protótipos de ecrãs |
+| `0.3.0` | 2026-12-03 | Fase 2 – Etapa 2: cadastro/login com perfis (RBAC), CRUD de pets, fluxo de solicitações, busca com filtros e paginação, relatório com CSV e impressão, templates responsivos e páginas de erro |
+| `0.2.0` | 2026-12-02 | Fase 2 – Etapa 1: projeto Django em `src/`, models em 3FN, configuração por `.env`, dados de demonstração e registro de alteração arquitetural |
+| `0.1.0` | 2026-10-07 | Conclusão da Fase 1: Especificação de casos de uso, planejamento do backlog, arquitetura e protótipos de telas |
 | `0.0.1` | 2026-10-01 | Estrutura inicial do repositório e organização de pastas |
+
 ---
 
 ## 14. Limitações e próximos passos
 
 ### Problemas conhecidos
 
-- Integração completa com o banco de dados PostgreSQL ainda pendente para a Fase 2
-- Telas e rotas da interface do usuário ainda não implementadas no front-end
+- Módulo veterinário (UC09 e UC10) fora do escopo da Fase 2
+- A busca por cidade diferencia acentos ("brasilia" não acha "Brasília")
+- As fotos enviadas ficam no disco do servidor; no Render esse disco é apagado a cada deploy (avaliar na Etapa 4)
 
 ### Roadmap
 
-- [ ] Setup inicial do ambiente Django e conexão com PostgreSQL
-- [ ] Criação e migração dos modelos (`Abrigo`, `Animal`, `PedidoAdocao`)
-- [ ] Implementação das rotas REST (Django REST Framework)
-- [ ] Integração com a *The Dog / Cat API* para catálogo de raças
+- [x] Setup inicial do ambiente Django (SQLite local / PostgreSQL via `DATABASE_URL`)
+- [x] Criação e migração dos modelos (`Usuario`, `Pet`, `SolicitacaoAdocao`)
+- [x] Autenticação, CRUD, busca e relatório (Etapa 2)
+- [ ] ViaCEP, TheDog/TheCatAPI e API REST com Swagger (Etapa 3)
+- [ ] Testes automatizados e deploy com HTTPS (Etapa 4)
+- [ ] Análise SAST/DAST e apresentação (Etapa 5)
+
 ---
 
 ## 15. Licença, referências e contato
@@ -339,6 +421,9 @@ Este material destina-se a fins educacionais no âmbito da disciplina.
 
 - Casos de uso: [`docs/casos-de-uso/`](docs/casos-de-uso/)
 - Especificação textual dos Casos de Uso: [`docs/casos-de-uso/especificacao-casos-de-uso.md`](docs/casos-de-uso/especificacao-casos-de-uso.md)
+- Registro de alteração arquitetural: [`docs/arquitetura/registro-alteracao-fase1-fase2.md`](docs/arquitetura/registro-alteracao-fase1-fase2.md)
+- Controle de acesso (RBAC): [`docs/arquitetura/controle-de-acesso.md`](docs/arquitetura/controle-de-acesso.md)
+- Modelo de dados e DER: [`docs/banco-de-dados/modelo-dados.md`](docs/banco-de-dados/modelo-dados.md) · [`docs/diagramas/der-fase2.md`](docs/diagramas/der-fase2.md)
 - Planejamento e backlog: [`docs/planejamento/backlog.md`](docs/planejamento/backlog.md)
 - Protótipos e identidade visual: [`docs/prototipos/README.md`](docs/prototipos/README.md)
 

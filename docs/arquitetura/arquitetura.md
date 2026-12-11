@@ -1,5 +1,7 @@
 # Arquitetura da Aplicação - Pata Amiga
 
+> **Atualização da Fase 2:** as mudanças em relação a este documento (modelo de dados, escopo, APIs externas e rotas da API) estão registradas em [`registro-alteracao-fase1-fase2.md`](registro-alteracao-fase1-fase2.md).
+
 ## 1. Introdução
 Este documento descreve a arquitetura de software da plataforma **Pata Amiga**, especificando as camadas de organização do código, a divisão de responsabilidades, as tecnologias adotadas e o fluxo de dados entre os componentes do sistema.
 
