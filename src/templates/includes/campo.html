@@ -1,0 +1,23 @@
+{% comment %}
+  Um campo de formulário no padrão do Bootstrap.
+  Uso: {% include 'includes/campo.html' with field=form.nome %}
+{% endcomment %}
+{% if field.is_hidden %}
+  {{ field }}
+{% elif field.widget_type == 'checkbox' %}
+  <div class="form-check mb-3">
+    {{ field }}
+    <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {% for erro in field.errors %}<div class="invalid-feedback">{{ erro }}</div>{% endfor %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+  </div>
+{% else %}
+  <div class="mb-3">
+    <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+      {{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}
+    </label>
+    {{ field }}
+    {% for erro in field.errors %}<div class="invalid-feedback">{{ erro }}</div>{% endfor %}
+    {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+  </div>
+{% endif %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Relatório de adoções{% endblock %}
+
+{% block conteudo %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+      <h1 class="h2 mb-0">Relatório de adoções</h1>
+      <p class="text-body-secondary mb-0">
+        {{ user.nome }} · gerado em {{ gerado_em|date:'d/m/Y \à\s H:i' }}
+      </p>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+      <a href="{% url 'adocoes:relatorio_csv' %}{% querystring %}" class="btn btn-outline-primary">
+        <i class="bi bi-filetype-csv" aria-hidden="true"></i> Exportar CSV
+      </a>
+      <button type="button" class="btn btn-azul" data-imprimir>
+        <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+      </button>
+    </div>
+  </div>
+
+  {# Filtros (somem na impressão; no papel aparece só o resumo deles) #}
+  <form method="get" class="card card-body shadow-sm mb-4 d-print-none" aria-label="Filtros do relatório">
+    {% include 'includes/form_erros.html' with form=filtro %}
+    <div class="row g-3 align-items-end">
+      <div class="col-6 col-md-3">{% include 'includes/campo.html' with field=filtro.data_inicio %}</div>
+      <div class="col-6 col-md-3">{% include 'includes/campo.html' with field=filtro.data_fim %}</div>
+      <div class="col-6 col-md-2">{% include 'includes/campo.html' with field=filtro.status %}</div>
+      <div class="col-6 col-md-2">{% include 'includes/campo.html' with field=filtro.especie %}</div>
+      <div class="col-md-2 mb-3">
+        <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+        <a href="{% url 'adocoes:relatorio' %}" class="btn btn-link btn-sm w-100">Limpar</a>
+      </div>
+    </div>
+  </form>
+
+  <p class="d-none d-print-block">
+    <strong>Filtros:</strong>
+    período {{ filtros_usados.inicio|date:'d/m/Y'|default:'desde o início' }}
+    a {{ filtros_usados.fim|date:'d/m/Y'|default:'hoje' }} ·
+    status: {{ filtros_usados.status }} ·
+    espécie: {{ filtros_usados.especie }}
+  </p>
+
+  <h2 class="h5">Pets</h2>
+  <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pets.ativos }}</span><span class="rotulo">na vitrine</span></div></div>
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pets.disponiveis }}</span><span class="rotulo">disponíveis</span></div></div>
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pets.em_processo }}</span><span class="rotulo">em processo</span></div></div>
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pets.adotados }}</span><span class="rotulo">adotados (total)</span></div></div>
+  </div>
+
+  <h2 class="h5">Solicitações no período</h2>
+  <div class="row row-cols-2 row-cols-md-5 g-3 mb-4">
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pedidos.total }}</span><span class="rotulo">recebidas</span></div></div>
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pedidos.pendentes }}</span><span class="rotulo">pendentes</span></div></div>
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pedidos.aprovados }}</span><span class="rotulo">aprovadas</span></div></div>
+    <div class="col"><div class="card card-body indicador shadow-sm h-100"><span class="valor">{{ resumo_pedidos.recusados }}</span><span class="rotulo">recusadas</span></div></div>
+    <div class="col">
+      <div class="card card-body indicador shadow-sm h-100">
+        <span class="valor">{% if taxa_aprovacao is not None %}{{ taxa_aprovacao }}%{% else %}–{% endif %}</span>
+        <span class="rotulo">taxa de aprovação</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Pets mais procurados</h2>
+          {% if mais_procurados %}
+            <table class="table table-sm mb-0">
+              <thead><tr><th scope="col">Pet</th><th scope="col" class="text-end">Solicitações</th></tr></thead>
+              <tbody>
+                {% for linha in mais_procurados %}
+                  <tr><td>{{ linha.pet__nome }}</td><td class="text-end">{{ linha.total }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="text-body-secondary mb-0">Sem solicitações no período.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Solicitações por espécie</h2>
+          {% if por_especie %}
+            <table class="table table-sm mb-0">
+              <thead><tr><th scope="col">Espécie</th><th scope="col" class="text-end">Recebidas</th><th scope="col" class="text-end">Aprovadas</th></tr></thead>
+              <tbody>
+                {% for linha in por_especie %}
+                  <tr><td>{{ linha.especie }}</td><td class="text-end">{{ linha.total }}</td><td class="text-end">{{ linha.aprovados }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="text-body-secondary mb-0">Sem solicitações no período.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5">Lista de solicitações</h2>
+  {% if solicitacoes %}
+    <div class="table-responsive card shadow-sm">
+      <table class="table table-striped align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Pet</th>
+            <th scope="col">Adotante</th>
+            <th scope="col">Data</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for solicitacao in solicitacoes %}
+            <tr>
+              <td>{{ solicitacao.pk }}</td>
+              <td>{{ solicitacao.pet.nome }} <span class="small text-body-secondary">({{ solicitacao.pet.get_especie_display }})</span></td>
+              <td>{{ solicitacao.adotante.nome }}</td>
+              <td>{{ solicitacao.data_solicitacao|date:'d/m/Y' }}</td>
+              <td>{% include 'includes/status_pedido.html' %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-body-secondary">Nenhuma solicitação encontrada com esses filtros.</p>
+  {% endif %}
+</div>
+{% endblock %}

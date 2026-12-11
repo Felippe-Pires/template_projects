@@ -1,0 +1,7 @@
+// Comportamentos simples do site. O resto (menu, modais, alertas) é do próprio Bootstrap.
+document.addEventListener('DOMContentLoaded', () => {
+  // Botão "Imprimir" do relatório (sem onclick no HTML)
+  document.querySelectorAll('[data-imprimir]').forEach((botao) => {
+    botao.addEventListener('click', () => window.print());
+  });
+});

@@ -1,0 +1,7 @@
+{% if pet.status == 'DISPONIVEL' %}
+  <span class="badge badge-disponivel">Disponível</span>
+{% elif pet.status == 'EM_PROCESSO' %}
+  <span class="badge badge-em-processo">Em processo</span>
+{% else %}
+  <span class="badge badge-adotado">Adotado</span>
+{% endif %}

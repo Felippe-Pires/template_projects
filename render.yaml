@@ -1,0 +1,42 @@
+# Blueprint do Render (opcional): cria o site e o PostgreSQL de uma vez.
+# Render Dashboard -> New -> Blueprint -> escolha este repositório.
+# Se você já criou o serviço manualmente, não precisa deste arquivo:
+# basta ajustar Build Command e Start Command (veja o README, seção "Implantação").
+databases:
+  - name: pataamiga-db
+    databaseName: pataamiga
+    plan: free
+
+services:
+  - type: web
+    name: pataamiga
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    # O Django está em src/, por isso o --chdir. (O padrão do Render, "gunicorn app:app", não existe aqui.)
+    startCommand: gunicorn --chdir src pataamiga.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    healthCheckPath: /
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pataamiga-db
+          property: connectionString
+      # ALLOWED_HOSTS e CSRF_TRUSTED_ORIGINS saem sozinhos de RENDER_EXTERNAL_HOSTNAME
+      - key: SERVE_MEDIA
+        value: "True"
+      - key: POPULAR_DADOS
+        value: "true"
+      - key: SENHA_DEMO
+        sync: false          # o Render pede o valor na criação (não fica no Git)
+      - key: THEDOGAPI_KEY
+        sync: false
+      - key: THECATAPI_KEY
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

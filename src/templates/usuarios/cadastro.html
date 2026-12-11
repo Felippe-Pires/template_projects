@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Criar conta{% endblock %}
+
+{% block conteudo %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      <div class="card shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <h1 class="h3 mb-1">Criar conta</h1>
+          <p class="text-body-secondary mb-4">Campos com <span class="text-danger">*</span> são obrigatórios.</p>
+
+          <form method="post" novalidate data-cep-url="{% url 'usuarios:cep' '00000000' %}">
+            {% csrf_token %}
+            {% include 'includes/form_erros.html' %}
+
+            <fieldset class="mb-4">
+              <legend class="h6 fw-bold">{{ form.tipo_usuario.label }}</legend>
+              <div class="row g-3">
+                {% for opcao in form.tipo_usuario %}
+                  <div class="col-sm-6">
+                    <input type="radio" class="btn-check" name="{{ opcao.data.name }}" id="{{ opcao.id_for_label }}"
+                           value="{{ opcao.data.value }}" {% if opcao.data.selected %}checked{% endif %}>
+                    <label class="opcao-tipo d-flex align-items-center gap-3 p-3 h-100" for="{{ opcao.id_for_label }}">
+                      {% if opcao.data.value == 'ONG_ADMIN' %}
+                        <i class="bi bi-house-heart" aria-hidden="true"></i>
+                      {% else %}
+                        <i class="bi bi-person-heart" aria-hidden="true"></i>
+                      {% endif %}
+                      <span class="fw-semibold">{{ opcao.choice_label }}</span>
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              {% for erro in form.tipo_usuario.errors %}<div class="text-danger small mt-2">{{ erro }}</div>{% endfor %}
+            </fieldset>
+
+            <fieldset class="mb-2">
+              <legend class="h6 fw-bold">Seus dados</legend>
+              <div class="row">
+                <div class="col-12">{% include 'includes/campo.html' with field=form.nome %}</div>
+                <div class="col-md-7">{% include 'includes/campo.html' with field=form.email %}</div>
+                <div class="col-md-5">{% include 'includes/campo.html' with field=form.telefone %}</div>
+                <div class="col-md-6">{% include 'includes/campo.html' with field=form.password1 %}</div>
+                <div class="col-md-6">{% include 'includes/campo.html' with field=form.password2 %}</div>
+              </div>
+            </fieldset>
+
+            <fieldset class="mb-2">
+              <legend class="h6 fw-bold mb-1">Endereço</legend>
+              <p class="small text-body-secondary">
+                Para ONGs, cidade e UF são obrigatórias: é por elas que os pets aparecem na busca.
+              </p>
+              <div class="row">
+                <div class="col-md-4">{% include 'includes/campo.html' with field=form.cep %}</div>
+                <div class="col-md-8">{% include 'includes/campo.html' with field=form.logradouro %}</div>
+                <div class="col-md-5">{% include 'includes/campo.html' with field=form.bairro %}</div>
+                <div class="col-md-5">{% include 'includes/campo.html' with field=form.cidade %}</div>
+                <div class="col-md-2">{% include 'includes/campo.html' with field=form.uf %}</div>
+              </div>
+            </fieldset>
+
+            <button type="submit" class="btn btn-primary btn-lg w-100">Criar minha conta</button>
+          </form>
+
+          <p class="text-center mt-4 mb-0">Já tem conta? <a href="{% url 'usuarios:login' %}">Entrar</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

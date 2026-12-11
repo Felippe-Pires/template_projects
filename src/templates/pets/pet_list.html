@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Pets para adoção{% endblock %}
+
+{% block conteudo %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <div>
+      <h1 class="h2 mb-0">Encontre seu novo amigo</h1>
+      <p class="text-body-secondary mb-0">
+        {{ paginator.count }} pet{{ paginator.count|pluralize }} encontrado{{ paginator.count|pluralize }}
+      </p>
+    </div>
+    <button class="btn btn-azul d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#filtros"
+            aria-expanded="false" aria-controls="filtros">
+      <i class="bi bi-funnel" aria-hidden="true"></i> Filtros
+    </button>
+  </div>
+
+  <div class="row g-4">
+    <aside class="col-lg-3">
+      <div class="collapse d-lg-block" id="filtros">
+        <form method="get" class="card card-body shadow-sm" aria-label="Filtros da busca">
+          {% include 'includes/campo.html' with field=filtro.q %}
+          {% include 'includes/campo.html' with field=filtro.especie %}
+          {% include 'includes/campo.html' with field=filtro.porte %}
+          {% include 'includes/campo.html' with field=filtro.idade %}
+          {% include 'includes/campo.html' with field=filtro.uf %}
+          {% include 'includes/campo.html' with field=filtro.cidade %}
+          {% include 'includes/campo.html' with field=filtro.vacinado %}
+          {% include 'includes/campo.html' with field=filtro.castrado %}
+          {% include 'includes/campo.html' with field=filtro.situacao %}
+          {% include 'includes/campo.html' with field=filtro.ordem %}
+          <button type="submit" class="btn btn-primary w-100">Aplicar filtros</button>
+          <a href="{% url 'pets:lista' %}" class="btn btn-link w-100 mt-1">Limpar filtros</a>
+        </form>
+      </div>
+    </aside>
+
+    <section class="col-lg-9" aria-label="Resultados">
+      {% if pets %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-3 g-4">
+          {% for pet in pets %}
+            <div class="col">{% include 'includes/pet_card.html' %}</div>
+          {% endfor %}
+        </div>
+        {% include 'includes/paginacao.html' %}
+      {% else %}
+        <div class="card card-body text-center py-5 shadow-sm">
+          <i class="bi bi-search-heart display-5 texto-destaque" aria-hidden="true"></i>
+          <h2 class="h5 mt-3">Nenhum pet encontrado com esses filtros</h2>
+          <p class="mb-3">Tente tirar algum filtro ou buscar em outra cidade.</p>
+          <a href="{% url 'pets:lista' %}" class="btn btn-outline-primary mx-auto">Limpar filtros</a>
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

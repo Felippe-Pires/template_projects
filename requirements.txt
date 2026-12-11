@@ -1,0 +1,24 @@
+# Dependências do PataAmiga (versões fixadas para o build ser reproduzível)
+# Instalar com: pip install -r requirements.txt
+
+# Framework
+Django==5.2.20
+djangorestframework==3.18.3
+django-filter==26.2
+djangorestframework-simplejwt==5.5.1
+drf-spectacular==0.30.0
+
+# Configuração e banco de dados
+python-decouple==3.8
+dj-database-url==3.1.2
+psycopg[binary]==3.3.9
+
+# Arquivos (upload de fotos e estáticos em produção)
+Pillow==13.0.0
+whitenoise==6.12.0
+
+# Consumo de APIs externas (ViaCEP / TheDogAPI / TheCatAPI)
+requests==2.34.2
+
+# Servidor de produção (não roda no Windows, só no deploy)
+gunicorn==27.0.1

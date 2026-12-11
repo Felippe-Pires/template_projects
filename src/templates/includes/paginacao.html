@@ -1,0 +1,28 @@
+{% comment %}
+  Paginação que mantém os filtros da URL ({% querystring %} existe desde o Django 5.1).
+{% endcomment %}
+{% if page_obj.has_other_pages %}
+  <nav aria-label="Paginação" class="mt-4 d-print-none">
+    <ul class="pagination justify-content-center flex-wrap">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Anterior</a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Anterior</span></li>
+      {% endif %}
+
+      {% for numero in page_obj.paginator.page_range %}
+        {% if numero == page_obj.number %}
+          <li class="page-item active" aria-current="page"><span class="page-link">{{ numero }}</span></li>
+        {% else %}
+          <li class="page-item"><a class="page-link" href="{% querystring page=numero %}">{{ numero }}</a></li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Próxima</a></li>
+      {% else %}
+        <li class="page-item disabled"><span class="page-link">Próxima</span></li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}

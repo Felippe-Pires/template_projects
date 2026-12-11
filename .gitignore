@@ -1,0 +1,28 @@
+# Ambiente virtual
+venv/
+.venv/
+env/
+
+# Variáveis de ambiente (segredos!)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Django
+src/db.sqlite3
+src/media/
+src/staticfiles/
+*.log
+
+# Testes / cobertura
+.coverage
+htmlcov/
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

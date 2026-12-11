@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Meu perfil{% endblock %}
+
+{% block conteudo %}
+<div class="container py-5">
+  <h1 class="h3 mb-4">Meu perfil</h1>
+  <div class="row g-4">
+    <div class="col-lg-4 order-lg-2">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Conta</h2>
+          <dl class="mb-3">
+            <dt class="small text-body-secondary">E-mail (login)</dt>
+            <dd>{{ user.email }}</dd>
+            <dt class="small text-body-secondary">Tipo de conta</dt>
+            <dd>{{ user.get_tipo_usuario_display }}</dd>
+            <dt class="small text-body-secondary">Cadastrado em</dt>
+            <dd class="mb-0">{{ user.date_joined|date:'d/m/Y' }}</dd>
+          </dl>
+          <a href="{% url 'usuarios:alterar_senha' %}" class="btn btn-outline-primary btn-sm">Alterar senha</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8 order-lg-1">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <form method="post" novalidate data-cep-url="{% url 'usuarios:cep' '00000000' %}">
+            {% csrf_token %}
+            {% include 'includes/form_erros.html' %}
+            <div class="row">
+              <div class="col-md-7">{% include 'includes/campo.html' with field=form.nome %}</div>
+              <div class="col-md-5">{% include 'includes/campo.html' with field=form.telefone %}</div>
+              <div class="col-md-4">{% include 'includes/campo.html' with field=form.cep %}</div>
+              <div class="col-md-8">{% include 'includes/campo.html' with field=form.logradouro %}</div>
+              <div class="col-md-5">{% include 'includes/campo.html' with field=form.bairro %}</div>
+              <div class="col-md-5">{% include 'includes/campo.html' with field=form.cidade %}</div>
+              <div class="col-md-2">{% include 'includes/campo.html' with field=form.uf %}</div>
+            </div>
+            <button type="submit" class="btn btn-primary">Salvar alterações</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

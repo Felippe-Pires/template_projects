@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{% if object %}Editar {{ object.nome }}{% else %}Cadastrar pet{% endif %}{% endblock %}
+
+{% block conteudo %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+      <h1 class="h3 mb-3">{% if object %}Editar {{ object.nome }}{% else %}Cadastrar pet{% endif %}</h1>
+
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+            {% include 'includes/form_erros.html' %}
+
+            <div class="row">
+              <div class="col-md-6">{% include 'includes/campo.html' with field=form.nome %}</div>
+              <div class="col-6 col-md-3">{% include 'includes/campo.html' with field=form.especie %}</div>
+              <div class="col-6 col-md-3">{% include 'includes/campo.html' with field=form.porte %}</div>
+              <div class="col-md-6">{% include 'includes/campo.html' with field=form.raca %}</div>
+              <div class="col-md-6">{% include 'includes/campo.html' with field=form.idade_meses %}</div>
+              <div class="col-sm-6">{% include 'includes/campo.html' with field=form.vacina_em_dia %}</div>
+              <div class="col-sm-6">{% include 'includes/campo.html' with field=form.castrado %}</div>
+              <div class="col-12">{% include 'includes/campo.html' with field=form.descricao %}</div>
+              <div class="col-12">
+                {% if object.foto %}
+                  <div class="d-flex align-items-center gap-3 mb-2">
+                    <img src="{{ object.foto_url }}" alt="Foto atual de {{ object.nome }}" class="pet-miniatura" width="56" height="56">
+                    <span class="small text-body-secondary">Foto atual. Envie outra só se quiser trocar.</span>
+                  </div>
+                {% endif %}
+                {% include 'includes/campo.html' with field=form.foto %}
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-2">
+              <button type="submit" class="btn btn-primary">{% if object %}Salvar alterações{% else %}Cadastrar pet{% endif %}</button>
+              <a href="{% if object %}{{ object.get_absolute_url }}{% else %}{% url 'pets:meus_pets' %}{% endif %}" class="btn btn-link">Cancelar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
