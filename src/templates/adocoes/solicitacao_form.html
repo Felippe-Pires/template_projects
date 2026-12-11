@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Adotar {{ pet.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="container py-4">
+  <nav aria-label="Caminho">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'pets:lista' %}">Pets</a></li>
+      <li class="breadcrumb-item"><a href="{{ pet.get_absolute_url }}">{{ pet.nome }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Solicitar adoção</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card shadow-sm overflow-hidden">
+        <img src="{{ pet.foto_url }}" class="pet-foto" alt="" width="400" height="300">
+        <div class="card-body">
+          <h2 class="h5 mb-1">{{ pet.nome }}</h2>
+          <p class="small mb-1">{{ pet.get_especie_display }} · {{ pet.get_porte_display }} · {{ pet.idade_formatada }}</p>
+          <p class="small text-body-secondary mb-0">{{ pet.ong.nome }} · {{ pet.ong.localizacao }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <h1 class="h3">Quero adotar {{ pet.nome }}</h1>
+          <p class="text-body-secondary">
+            A ONG vai ler sua mensagem e responder por aqui. Se aprovar, ela entra em contato
+            pelo e-mail e telefone do seu cadastro.
+          </p>
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'includes/form_erros.html' %}
+            {% include 'includes/campo.html' with field=form.mensagem_interesse %}
+            <div class="d-flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary"><i class="bi bi-send" aria-hidden="true"></i> Enviar solicitação</button>
+              <a href="{{ pet.get_absolute_url }}" class="btn btn-link">Voltar</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

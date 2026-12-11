@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Tirar {{ pet.nome }} da vitrine{% endblock %}
+
+{% block conteudo %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <img src="{{ pet.foto_url }}" alt="" class="pet-miniatura" width="56" height="56">
+            <h1 class="h4 mb-0">Tirar {{ pet.nome }} da vitrine?</h1>
+          </div>
+          <p>
+            O pet deixa de aparecer na busca, mas nada é apagado: o histórico de solicitações continua
+            guardado e você pode reativar depois em <strong>Meus pets</strong>.
+          </p>
+          {% if pendentes %}
+            <div class="alert alert-warning">
+              {% if pendentes == 1 %}
+                1 solicitação pendente será recusada
+              {% else %}
+                {{ pendentes }} solicitações pendentes serão recusadas
+              {% endif %}
+              automaticamente, com o aviso de que o pet não está mais disponível.
+            </div>
+          {% endif %}
+          <form method="post" class="d-flex flex-wrap gap-2">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sim, tirar da vitrine</button>
+            <a href="{{ pet.get_absolute_url }}" class="btn btn-link">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

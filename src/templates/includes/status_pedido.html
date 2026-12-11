@@ -1,0 +1,7 @@
+{% if solicitacao.status_pedido == 'PENDENTE' %}
+  <span class="badge badge-pendente">Pendente</span>
+{% elif solicitacao.status_pedido == 'APROVADO' %}
+  <span class="badge badge-aprovado">Aprovado</span>
+{% else %}
+  <span class="badge badge-recusado">Recusado</span>
+{% endif %}

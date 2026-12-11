@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block titulo %}{{ pet.nome }}{% endblock %}
+
+{% block conteudo %}
+<div class="container py-4">
+  <nav aria-label="Caminho" class="d-print-none">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'pets:lista' %}">Pets</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ pet.nome }}</li>
+    </ol>
+  </nav>
+
+  {% if not pet.ativo %}
+    <div class="alert alert-secondary">
+      Este pet está <strong>inativo</strong> e não aparece na vitrine. Só a sua ONG consegue ver esta página.
+    </div>
+  {% endif %}
+
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-6">
+      <img src="{{ pet.foto_url }}" class="pet-foto pet-foto-grande shadow-sm"
+           alt="{% if pet.foto %}Foto de {{ pet.nome }}{% endif %}" width="800" height="600">
+    </div>
+
+    <div class="col-lg-6">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        {% include 'includes/status_pet.html' %}
+        {% if not pet.ativo %}<span class="badge badge-inativo">Inativo</span>{% endif %}
+      </div>
+      <h1 class="display-6 mb-1">{{ pet.nome }}</h1>
+      <p class="lead mb-4">{{ pet.get_especie_display }} · {{ pet.raca }} · {{ pet.idade_formatada }}</p>
+
+      <ul class="list-unstyled row row-cols-2 g-2 mb-4">
+        <li class="col"><i class="bi bi-rulers texto-destaque" aria-hidden="true"></i> Porte {{ pet.get_porte_display|lower }}</li>
+        <li class="col"><i class="bi bi-geo-alt texto-destaque" aria-hidden="true"></i> {{ pet.ong.localizacao }}</li>
+        <li class="col">
+          {% if pet.vacina_em_dia %}
+            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> Vacinação em dia
+          {% else %}
+            <i class="bi bi-dash-circle text-body-secondary" aria-hidden="true"></i> Vacinação pendente
+          {% endif %}
+        </li>
+        <li class="col">
+          {% if pet.castrado %}
+            <i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> Castrado
+          {% else %}
+            <i class="bi bi-dash-circle text-body-secondary" aria-hidden="true"></i> Não castrado
+          {% endif %}
+        </li>
+      </ul>
+
+      {# Área de ação: muda conforme quem está vendo #}
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          {% if eh_dono %}
+            <h2 class="h6 fw-bold">Este pet é da sua ONG</h2>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="{% url 'pets:editar' pet.pk %}" class="btn btn-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+              {% if pet.ativo %}
+                <a href="{% url 'pets:inativar' pet.pk %}" class="btn btn-outline-danger">Tirar da vitrine</a>
+              {% else %}
+                <form method="post" action="{% url 'pets:reativar' pet.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-success">Reativar</button>
+                </form>
+              {% endif %}
+            </div>
+          {% elif not user.is_authenticated %}
+            <p class="mb-2">Gostou de {{ pet.nome }}? Entre ou crie uma conta para enviar sua solicitação.</p>
+            <a href="{% url 'usuarios:login' %}?next={{ request.path|urlencode }}" class="btn btn-primary">Entrar para adotar</a>
+            <a href="{% url 'usuarios:cadastro' %}" class="btn btn-link">Criar conta</a>
+          {% elif user.is_ong %}
+            <p class="mb-0 text-body-secondary">Contas de ONG não enviam solicitações de adoção.</p>
+          {% elif minha_solicitacao and minha_solicitacao.status_pedido == 'PENDENTE' %}
+            <p class="mb-2">Você já pediu para adotar {{ pet.nome }}. A ONG está analisando.</p>
+            <a href="{{ minha_solicitacao.get_absolute_url }}" class="btn btn-outline-primary">Ver minha solicitação</a>
+          {% elif pet.pode_receber_solicitacao %}
+            <p class="mb-2">Quer dar um lar para {{ pet.nome }}?</p>
+            <a href="{% url 'adocoes:solicitar' pet.pk %}" class="btn btn-primary btn-lg"><i class="bi bi-heart" aria-hidden="true"></i> Quero adotar</a>
+          {% else %}
+            <p class="mb-0">{{ pet.nome }} já encontrou uma família. <a href="{% url 'pets:lista' %}">Ver outros pets</a></p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card card-body bg-branco shadow-sm">
+        <p class="small text-body-secondary mb-1">ONG responsável</p>
+        <p class="fw-bold mb-0">{{ pet.ong.nome }}</p>
+        <p class="small mb-0">{{ pet.ong.localizacao }}</p>
+      </div>
+    </div>
+  </div>
+
+  {% if pet.descricao %}
+    <section class="mt-5">
+      <h2 class="h4">Sobre {{ pet.nome }}</h2>
+      <p class="mb-0">{{ pet.descricao|linebreaksbr }}</p>
+    </section>
+  {% endif %}
+
+  {% if eh_dono %}
+    <section class="mt-5">
+      <h2 class="h4">Solicitações recebidas para {{ pet.nome }}</h2>
+      {% if solicitacoes %}
+        <div class="table-responsive card shadow-sm">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr><th scope="col">Adotante</th><th scope="col">Enviada em</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr>
+            </thead>
+            <tbody>
+              {% for solicitacao in solicitacoes %}
+                <tr>
+                  <td>{{ solicitacao.adotante.nome }}</td>
+                  <td>{{ solicitacao.data_solicitacao|date:'d/m/Y H:i' }}</td>
+                  <td>{% include 'includes/status_pedido.html' %}</td>
+                  <td class="text-end"><a href="{{ solicitacao.get_absolute_url }}" class="btn btn-sm btn-outline-primary">Abrir</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-body-secondary">Nenhuma solicitação por enquanto.</p>
+      {% endif %}
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

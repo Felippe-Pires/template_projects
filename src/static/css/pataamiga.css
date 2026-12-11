@@ -1,0 +1,169 @@
+/* ==========================================================================
+   PataAmiga - identidade visual (em cima do Bootstrap 5)
+   Terracota #E07A5F | Azul #3D405B | Verde #2A9D8F | Creme #F4F1DE
+   Para texto branco usamos tons mais escuros da terracota e do verde,
+   porque os tons originais não passam no contraste mínimo (WCAG AA 4,5:1).
+   ========================================================================== */
+:root {
+  --pata-terracota: #E07A5F;
+  --pata-terracota-escuro: #A84D35;
+  --pata-terracota-hover: #8F3F2A;
+  --pata-azul: #3D405B;
+  --pata-verde: #2A9D8F;
+  --pata-verde-escuro: #1E7A6F;
+  --pata-areia: #F2CC8F;
+  --pata-creme: #F4F1DE;
+
+  --bs-body-font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-color: var(--pata-azul);
+  --bs-body-color-rgb: 61, 64, 91;
+  --bs-body-bg: var(--pata-creme);
+  --bs-emphasis-color: #262838;
+  --bs-heading-color: var(--pata-azul);
+  --bs-link-color-rgb: 168, 77, 53;
+  --bs-link-hover-color-rgb: 143, 63, 42;
+  --bs-border-radius: .75rem;
+  --bs-border-radius-lg: 1rem;
+  --bs-focus-ring-color: rgba(224, 122, 95, .35);
+}
+
+body { -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .navbar-brand { font-weight: 800; letter-spacing: -.01em; }
+.texto-destaque { color: var(--pata-terracota-escuro); }
+.texto-estreito { max-width: 36rem; }
+.bg-branco { background-color: #fff; }
+
+/* Botões --------------------------------------------------------------- */
+.btn { font-weight: 700; }
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--pata-terracota-escuro);
+  --bs-btn-border-color: var(--pata-terracota-escuro);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--pata-terracota-hover);
+  --bs-btn-hover-border-color: var(--pata-terracota-hover);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #7A3524;
+  --bs-btn-active-border-color: #7A3524;
+  --bs-btn-disabled-bg: var(--pata-terracota-escuro);
+  --bs-btn-disabled-border-color: var(--pata-terracota-escuro);
+  --bs-btn-focus-shadow-rgb: 224, 122, 95;
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--pata-terracota-escuro);
+  --bs-btn-border-color: var(--pata-terracota-escuro);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--pata-terracota-escuro);
+  --bs-btn-hover-border-color: var(--pata-terracota-escuro);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--pata-terracota-hover);
+  --bs-btn-active-border-color: var(--pata-terracota-hover);
+  --bs-btn-focus-shadow-rgb: 224, 122, 95;
+}
+.btn-success {
+  --bs-btn-bg: var(--pata-verde-escuro);
+  --bs-btn-border-color: var(--pata-verde-escuro);
+  --bs-btn-hover-bg: #17635A;
+  --bs-btn-hover-border-color: #17635A;
+  --bs-btn-active-bg: #124F48;
+  --bs-btn-active-border-color: #124F48;
+}
+.btn-azul {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--pata-azul);
+  --bs-btn-border-color: var(--pata-azul);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #2C2F45;
+  --bs-btn-hover-border-color: #2C2F45;
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: #23253A;
+  --bs-btn-active-border-color: #23253A;
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--pata-terracota);
+  box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.form-check-input:checked { background-color: var(--pata-terracota-escuro); border-color: var(--pata-terracota-escuro); }
+
+/* Menu e rodapé --------------------------------------------------------- */
+.navbar-pata { background-color: var(--pata-azul); }
+.navbar-pata .navbar-brand { color: var(--pata-creme); }
+.navbar-pata .nav-link { color: rgba(244, 241, 222, .85); font-weight: 600; }
+.navbar-pata .nav-link:hover,
+.navbar-pata .nav-link:focus,
+.navbar-pata .nav-link.active { color: #fff; }
+@media (min-width: 992px) {
+  .navbar-pata .nav-link.active { box-shadow: inset 0 -3px 0 var(--pata-terracota); }
+}
+
+.footer-pata { background-color: var(--pata-azul); color: rgba(244, 241, 222, .85); }
+.footer-pata a { color: var(--pata-creme); }
+
+/* Home ------------------------------------------------------------------- */
+.hero { padding: 3rem 0 2rem; }
+.hero .lead { max-width: 34rem; }
+.numeros .valor { display: block; font-size: 2.25rem; font-weight: 800; color: var(--pata-terracota-escuro); line-height: 1.1; }
+.passo-icone {
+  width: 3.5rem; height: 3.5rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  background-color: var(--pata-creme);
+  color: var(--pata-terracota-escuro);
+  font-size: 1.5rem;
+}
+
+/* Cards de pet ------------------------------------------------------------- */
+.card { --bs-card-border-color: rgba(61, 64, 91, .08); --bs-card-border-radius: var(--bs-border-radius-lg); }
+.pet-card { overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
+.pet-card:hover, .pet-card:focus-within { transform: translateY(-3px); box-shadow: 0 .75rem 1.5rem rgba(61, 64, 91, .12) !important; }
+.pet-foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background-color: var(--pata-creme); }
+.pet-foto-grande { border-radius: var(--bs-border-radius-lg); }
+.pet-miniatura { width: 56px; height: 56px; object-fit: cover; border-radius: .5rem; background-color: var(--pata-creme); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pet-card { transition: none; }
+  .pet-card:hover, .pet-card:focus-within { transform: none; }
+}
+
+/* Selos de status ----------------------------------------------------------- */
+.badge { font-weight: 700; }
+.badge-disponivel, .badge-aprovado { background-color: var(--pata-verde-escuro); color: #fff; }
+.badge-em-processo, .badge-pendente { background-color: var(--pata-areia); color: var(--pata-azul); }
+.badge-adotado { background-color: var(--pata-azul); color: #fff; }
+.badge-recusado { background-color: #6C757D; color: #fff; }
+.badge-inativo { background-color: #E9ECEF; color: #495057; }
+
+/* Cadastro: escolha do tipo de conta ------------------------------------------- */
+.opcao-tipo { border: 2px solid rgba(61, 64, 91, .15); border-radius: var(--bs-border-radius-lg); background: #fff; cursor: pointer; }
+.btn-check:checked + .opcao-tipo { border-color: var(--pata-terracota-escuro); box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color); }
+.btn-check:focus-visible + .opcao-tipo { outline: 3px solid var(--pata-terracota); outline-offset: 2px; }
+.opcao-tipo i { font-size: 1.75rem; color: var(--pata-terracota-escuro); }
+
+/* Paginação e abas ---------------------------------------------------------- */
+.pagination {
+  --bs-pagination-color: var(--pata-azul);
+  --bs-pagination-hover-color: var(--pata-terracota-hover);
+  --bs-pagination-active-bg: var(--pata-terracota-escuro);
+  --bs-pagination-active-border-color: var(--pata-terracota-escuro);
+  --bs-pagination-focus-box-shadow: 0 0 0 .25rem var(--bs-focus-ring-color);
+}
+.nav-pills { --bs-nav-pills-link-active-bg: var(--pata-azul); --bs-nav-link-color: var(--pata-azul); --bs-nav-link-hover-color: var(--pata-terracota-hover); }
+
+/* Relatório --------------------------------------------------------------------- */
+.indicador .valor { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+.indicador .rotulo { font-size: .9rem; color: #5B5E75; }
+
+/* Páginas de erro ---------------------------------------------------------------- */
+.pagina-erro .codigo { font-size: 5rem; font-weight: 800; color: var(--pata-terracota-escuro); line-height: 1; }
+
+/* Impressão (relatório e demais telas) ----------------------------------------------- */
+@media print {
+  @page { margin: 1.5cm; }
+  body { background: #fff !important; color: #000; font-size: 11pt; }
+  .card { box-shadow: none !important; border: 1px solid #BBB !important; break-inside: avoid; }
+  .badge { background: transparent !important; color: #000 !important; border: 1px solid #000; }
+  a { color: #000 !important; text-decoration: none; }
+  .table { font-size: 10pt; }
+  .indicador .valor { font-size: 1.5rem; color: #000; }
+}

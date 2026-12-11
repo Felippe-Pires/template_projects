@@ -1,0 +1,118 @@
+{% load static %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Adoção responsável{% endblock %} · PataAmiga</title>
+  <meta name="description" content="PataAmiga: plataforma que conecta ONGs de proteção animal a pessoas que querem adotar.">
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'css/pataamiga.css' %}">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-light" href="#conteudo">Pular para o conteúdo</a>
+
+  {% with rota=request.resolver_match %}
+  <nav class="navbar navbar-expand-lg navbar-pata sticky-top d-print-none" data-bs-theme="dark" aria-label="Menu principal">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+        <img src="{% static 'img/logo.svg' %}" alt="" width="36" height="36">
+        PataAmiga
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+              aria-controls="menu" aria-expanded="false" aria-label="Abrir menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="menu">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link {% if rota.namespace == 'pets' and rota.url_name == 'lista' %}active" aria-current="page{% endif %}" href="{% url 'pets:lista' %}">Adotar</a>
+          </li>
+          {% if user.is_authenticated and user.is_ong %}
+            <li class="nav-item">
+              <a class="nav-link {% if rota.url_name == 'meus_pets' %}active" aria-current="page{% endif %}" href="{% url 'pets:meus_pets' %}">Meus pets</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if rota.url_name == 'recebidas' %}active" aria-current="page{% endif %}" href="{% url 'adocoes:recebidas' %}">Solicitações</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link {% if rota.url_name == 'relatorio' %}active" aria-current="page{% endif %}" href="{% url 'adocoes:relatorio' %}">Relatório</a>
+            </li>
+          {% elif user.is_authenticated %}
+            <li class="nav-item">
+              <a class="nav-link {% if rota.url_name == 'minhas' %}active" aria-current="page{% endif %}" href="{% url 'adocoes:minhas' %}">Minhas solicitações</a>
+            </li>
+          {% endif %}
+        </ul>
+
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
+          {% if user.is_authenticated %}
+            {% if user.is_ong %}
+              <li class="nav-item">
+                <a class="btn btn-primary btn-sm my-2 my-lg-0" href="{% url 'pets:criar' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Cadastrar pet</a>
+              </li>
+            {% endif %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle" aria-hidden="true"></i>
+                {% if user.is_ong %}{{ user.nome|truncatechars:24 }}{% else %}{{ user.get_short_name }}{% endif %}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text small text-body-secondary">{{ user.get_tipo_usuario_display }}</span></li>
+                <li><a class="dropdown-item" href="{% url 'usuarios:perfil' %}">Meu perfil</a></li>
+                <li><a class="dropdown-item" href="{% url 'usuarios:alterar_senha' %}">Alterar senha</a></li>
+                {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}">Administração</a></li>{% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <form method="post" action="{% url 'usuarios:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item">Sair</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link {% if rota.url_name == 'login' %}active{% endif %}" href="{% url 'usuarios:login' %}">Entrar</a></li>
+            <li class="nav-item"><a class="btn btn-primary btn-sm my-2 my-lg-0" href="{% url 'usuarios:cadastro' %}">Criar conta</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+  {% endwith %}
+
+  <main id="conteudo" class="flex-grow-1">
+    {% if messages %}
+      <div class="container mt-3 d-print-none">
+        {% for mensagem in messages %}
+          <div class="alert alert-{{ mensagem.tags }} alert-dismissible fade show" role="alert">
+            {{ mensagem }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block conteudo %}{% endblock %}
+  </main>
+
+  <footer class="footer-pata mt-5 py-4 d-print-none">
+    <div class="container d-flex flex-column flex-md-row justify-content-between gap-2 small">
+      <span><img src="{% static 'img/logo.svg' %}" alt="" width="20" height="20" class="me-1 align-text-bottom"> PataAmiga · Adoção responsável de animais</span>
+      <span>Projeto acadêmico · Desenvolvimento Web · CEUB 2026.2</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script src="{% static 'js/pataamiga.js' %}"></script>
+</body>
+</html>

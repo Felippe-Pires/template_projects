@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Solicitações recebidas{% endblock %}
+
+{% block conteudo %}
+<div class="container py-4">
+  <h1 class="h2 mb-3">Solicitações recebidas</h1>
+
+  <ul class="nav nav-pills flex-wrap gap-1 mb-3">
+    {% for valor, rotulo, total in abas %}
+      <li class="nav-item">
+        <a class="nav-link{% if status_atual == valor %} active{% endif %}" href="?status={{ valor }}"
+           {% if status_atual == valor %}aria-current="page"{% endif %}>
+          {{ rotulo }} <span class="badge text-bg-light">{{ total }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if solicitacoes %}
+    <div class="table-responsive card shadow-sm">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Pet</th>
+            <th scope="col">Adotante</th>
+            <th scope="col">Enviada em</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for solicitacao in solicitacoes %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <img src="{{ solicitacao.pet.foto_url }}" alt="" class="pet-miniatura" width="56" height="56" loading="lazy">
+                  <span class="fw-bold">{{ solicitacao.pet.nome }}</span>
+                </div>
+              </td>
+              <td>
+                {{ solicitacao.adotante.nome }}
+                <div class="small text-body-secondary">{{ solicitacao.adotante.localizacao }}</div>
+              </td>
+              <td>{{ solicitacao.data_solicitacao|date:'d/m/Y H:i' }}</td>
+              <td>{% include 'includes/status_pedido.html' %}</td>
+              <td class="text-end">
+                <a href="{{ solicitacao.get_absolute_url }}" class="btn btn-sm {% if solicitacao.status_pedido == 'PENDENTE' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                  {% if solicitacao.status_pedido == 'PENDENTE' %}Analisar{% else %}Ver{% endif %}
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% include 'includes/paginacao.html' %}
+  {% else %}
+    <div class="card card-body text-center py-5 shadow-sm">
+      <p class="mb-0">Nenhuma solicitação nesta aba.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

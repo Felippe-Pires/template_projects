@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block conteudo %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <p class="text-uppercase fw-bold small texto-destaque mb-2">Adoção responsável</p>
+        <h1 class="display-5 mb-3">Adote um amigo, <span class="texto-destaque">transforme duas vidas.</span></h1>
+        <p class="lead mb-4">
+          O PataAmiga conecta ONGs e abrigos a pessoas que querem adotar. Busque por espécie,
+          porte e cidade, conheça cada pet e envie sua solicitação em poucos minutos.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{% url 'pets:lista' %}" class="btn btn-primary btn-lg"><i class="bi bi-search" aria-hidden="true"></i> Encontrar um pet</a>
+          {% if not user.is_authenticated %}
+            <a href="{% url 'usuarios:cadastro' %}?tipo=ONG_ADMIN" class="btn btn-outline-primary btn-lg">Sou uma ONG</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="{% static 'img/hero-patas.svg' %}" class="img-fluid" alt="" width="480" height="400">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container" aria-label="Números da plataforma">
+  <div class="row g-3 text-center numeros">
+    <div class="col-md-4">
+      <div class="card card-body shadow-sm"><span class="valor">{{ total_disponiveis }}</span> pets esperando um lar</div>
+    </div>
+    <div class="col-md-4">
+      <div class="card card-body shadow-sm"><span class="valor">{{ total_adotados }}</span> adoções realizadas</div>
+    </div>
+    <div class="col-md-4">
+      <div class="card card-body shadow-sm"><span class="valor">{{ total_ongs }}</span> ONGs parceiras</div>
+    </div>
+  </div>
+</section>
+
+<section class="container mt-5">
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 class="h3 mb-0">Esperando por você</h2>
+    <a href="{% url 'pets:lista' %}">Ver todos os pets <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </div>
+  {% if pets_recentes %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+      {% for pet in pets_recentes %}
+        <div class="col">{% include 'includes/pet_card.html' %}</div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-body-secondary">Ainda não há pets cadastrados. Volte em breve!</p>
+  {% endif %}
+</section>
+
+<section class="container mt-5">
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-4 p-lg-5">
+      <h2 class="h3 text-center mb-4">Como funciona</h2>
+      <div class="row g-4 text-center">
+        <div class="col-md-4">
+          <span class="passo-icone mb-3"><i class="bi bi-search-heart" aria-hidden="true"></i></span>
+          <h3 class="h5">1. Encontre</h3>
+          <p class="mb-0">Use os filtros para achar o pet que combina com a sua casa e a sua rotina.</p>
+        </div>
+        <div class="col-md-4">
+          <span class="passo-icone mb-3"><i class="bi bi-envelope-heart" aria-hidden="true"></i></span>
+          <h3 class="h5">2. Solicite</h3>
+          <p class="mb-0">Conte para a ONG por que você quer adotar. É rápido e sem custo.</p>
+        </div>
+        <div class="col-md-4">
+          <span class="passo-icone mb-3"><i class="bi bi-house-heart" aria-hidden="true"></i></span>
+          <h3 class="h5">3. Leve para casa</h3>
+          <p class="mb-0">A ONG analisa o pedido e combina com você os próximos passos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

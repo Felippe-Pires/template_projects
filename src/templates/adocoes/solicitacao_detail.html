@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Solicitação #{{ solicitacao.pk }}{% endblock %}
+
+{% block conteudo %}
+{% with pet=solicitacao.pet adotante=solicitacao.adotante %}
+<div class="container py-4">
+  <nav aria-label="Caminho">
+    <ol class="breadcrumb">
+      {% if eh_ong_dona %}
+        <li class="breadcrumb-item"><a href="{% url 'adocoes:recebidas' %}">Solicitações recebidas</a></li>
+      {% else %}
+        <li class="breadcrumb-item"><a href="{% url 'adocoes:minhas' %}">Minhas solicitações</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active" aria-current="page">#{{ solicitacao.pk }}</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Adoção de {{ pet.nome }}</h1>
+    {% include 'includes/status_pedido.html' %}
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8 vstack gap-4">
+      <section class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h6 fw-bold">Mensagem de {{ adotante.get_short_name }}</h2>
+          <p class="mb-2">{{ solicitacao.mensagem_interesse|linebreaksbr }}</p>
+          <p class="small text-body-secondary mb-0">Enviada em {{ solicitacao.data_solicitacao|date:'d/m/Y \à\s H:i' }}</p>
+        </div>
+      </section>
+
+      {% if solicitacao.observacao_ong %}
+        <section class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h6 fw-bold">Resposta da ONG</h2>
+            <p class="mb-2">{{ solicitacao.observacao_ong|linebreaksbr }}</p>
+            <p class="small text-body-secondary mb-0">Atualizada em {{ solicitacao.atualizado_em|date:'d/m/Y \à\s H:i' }}</p>
+          </div>
+        </section>
+      {% endif %}
+
+      {# ONG dona do pet: responder o pedido #}
+      {% if form_resposta %}
+        <section class="card shadow-sm border-2">
+          <div class="card-body">
+            <h2 class="h5">Responder solicitação</h2>
+            <form method="post" action="{% url 'adocoes:responder' solicitacao.pk %}">
+              {% csrf_token %}
+              {% include 'includes/campo.html' with field=form_resposta.observacao %}
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmarAprovacao">
+                  <i class="bi bi-check-lg" aria-hidden="true"></i> Aprovar adoção
+                </button>
+                <button type="submit" name="acao" value="recusar" class="btn btn-outline-danger">Recusar</button>
+              </div>
+
+              <div class="modal fade" id="confirmarAprovacao" tabindex="-1" aria-labelledby="tituloConfirmacao" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h2 class="modal-title h5" id="tituloConfirmacao">Aprovar a adoção de {{ pet.nome }}?</h2>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p>{{ pet.nome }} vai aparecer como <strong>adotado</strong> e não recebe mais pedidos.</p>
+                      {% if outras_pendentes %}
+                        <p class="mb-0">
+                          {% if outras_pendentes == 1 %}O outro pedido pendente{% else %}Os outros {{ outras_pendentes }} pedidos pendentes{% endif %}
+                          para {{ pet.nome }} {% if outras_pendentes == 1 %}será recusado{% else %}serão recusados{% endif %} automaticamente.
+                        </p>
+                      {% endif %}
+                    </div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-link" data-bs-dismiss="modal">Voltar</button>
+                      <button type="submit" name="acao" value="aprovar" class="btn btn-success">Confirmar aprovação</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+      {% endif %}
+
+      {# Adotante: o que acontece agora #}
+      {% if not eh_ong_dona %}
+        <section class="card shadow-sm">
+          <div class="card-body">
+            {% if solicitacao.status_pedido == 'PENDENTE' %}
+              <h2 class="h6 fw-bold">E agora?</h2>
+              <p>A ONG está analisando seu pedido. Você recebe a resposta aqui mesmo.</p>
+              <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#confirmarCancelamento">
+                Cancelar solicitação
+              </button>
+
+              <div class="modal fade" id="confirmarCancelamento" tabindex="-1" aria-labelledby="tituloCancelamento" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h2 class="modal-title h5" id="tituloCancelamento">Cancelar a solicitação?</h2>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <div class="modal-body">O pedido para adotar {{ pet.nome }} será apagado. Você pode enviar outro depois.</div>
+                    <div class="modal-footer">
+                      <button type="button" class="btn btn-link" data-bs-dismiss="modal">Voltar</button>
+                      <form method="post" action="{% url 'adocoes:cancelar' solicitacao.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Sim, cancelar</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% elif solicitacao.status_pedido == 'APROVADO' %}
+              <h2 class="h6 fw-bold">Parabéns, sua adoção foi aprovada!</h2>
+              <p class="mb-2">Fale com a ONG para combinar a entrega de {{ pet.nome }}:</p>
+              <ul class="list-unstyled mb-0">
+                <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{{ pet.ong.email }}">{{ pet.ong.email }}</a></li>
+                {% if pet.ong.telefone %}<li><i class="bi bi-telephone" aria-hidden="true"></i> {{ pet.ong.telefone }}</li>{% endif %}
+              </ul>
+            {% else %}
+              <h2 class="h6 fw-bold">Não foi dessa vez</h2>
+              <p class="mb-2">Outros pets também estão esperando um lar.</p>
+              <a href="{% url 'pets:lista' %}" class="btn btn-sm btn-primary">Ver pets disponíveis</a>
+            {% endif %}
+          </div>
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4 vstack gap-4">
+      <section class="card shadow-sm overflow-hidden">
+        <img src="{{ pet.foto_url }}" class="pet-foto" alt="" width="400" height="300">
+        <div class="card-body">
+          <h2 class="h5 mb-1"><a href="{{ pet.get_absolute_url }}">{{ pet.nome }}</a></h2>
+          <p class="small mb-1">{{ pet.get_especie_display }} · {{ pet.get_porte_display }} · {{ pet.idade_formatada }}</p>
+          <p class="small text-body-secondary mb-0">{{ pet.ong.nome }}</p>
+        </div>
+      </section>
+
+      {# Contato do adotante só aparece para a ONG dona do pet #}
+      {% if eh_ong_dona %}
+        <section class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="h6 fw-bold">Adotante</h2>
+            <p class="fw-bold mb-1">{{ adotante.nome }}</p>
+            <ul class="list-unstyled small mb-0">
+              <li><i class="bi bi-envelope" aria-hidden="true"></i> <a href="mailto:{{ adotante.email }}">{{ adotante.email }}</a></li>
+              {% if adotante.telefone %}<li><i class="bi bi-telephone" aria-hidden="true"></i> {{ adotante.telefone }}</li>{% endif %}
+              <li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ adotante.localizacao }}</li>
+            </ul>
+          </div>
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endwith %}
+{% endblock %}

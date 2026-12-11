@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Pet sem foto">
+  <rect width="400" height="300" fill="#F4F1DE"/>
+  <g fill="#E07A5F" opacity="0.35" transform="translate(152 70) scale(1.5)">
+    <ellipse cx="17" cy="28" rx="5" ry="6.5" transform="rotate(-25 17 28)"/>
+    <ellipse cx="26" cy="18" rx="5" ry="7"/>
+    <ellipse cx="38" cy="18" rx="5" ry="7"/>
+    <ellipse cx="47" cy="28" rx="5" ry="6.5" transform="rotate(25 47 28)"/>
+    <path d="M32 31c-7 0-14 8-14 15 0 5 4 7 8 7 2.5 0 4-1.5 6-1.5s3.5 1.5 6 1.5c4 0 8-2 8-7 0-7-7-15-14-15z"/>
+  </g>
+  <text x="200" y="230" text-anchor="middle" font-family="Nunito, Arial, sans-serif" font-size="20" fill="#3D405B">Foto em breve</text>
+</svg>
